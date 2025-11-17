@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Transaksi Kasir - Nolimit TA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a1a1a;
+            --secondary-color: #2d2d2d;
+            --success-color: #1a1a1a;
+            --warning-color: #606060;
+            --danger-color: #4a4a4a;
+            --info-color: #606060;
+            --light-color: #f8f9fa;
+            --dark-color: #1a1a1a;
+            --app-bg: #e5e5e5;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #7f8c8d;
+            --border-color: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--app-bg);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Mobile App Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 1rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .app-header .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .app-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-icon {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-icon:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-top: 80px;
+            padding: 1rem;
+            min-height: calc(100vh - 80px);
+        }
+        
+        /* Mobile Cards */
+        .mobile-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid var(--border-color);
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .mobile-card.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .card-title i {
+            color: var(--primary-color);
+        }
+        
+        /* Customer Type Selection */
+        .customer-type-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .customer-type-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .customer-type-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .customer-type-card:hover::before {
+            left: 100%;
+        }
+        
+        .customer-type-card.selected {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+        }
+        
+        .customer-type-card i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .customer-type-card h6 {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        
+        .customer-type-card p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+        
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        .form-control {
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--card-bg);
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            outline: none;
+        }
+        
+        /* Menu Selection */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ===== PERBAIKAN RESPONSIVE UNTUK TABLET DAN MOBILE ===== */
+        
+        /* Responsive untuk tablet (maksimal lebar 768px) */
+        @media (max-width: 768px) {
+            .app-header {
+                padding: 0.75rem;
+            }
+            .app-title {
+                font-size: 1.2rem;
+            }
+            .main-container {
+                padding: 0.75rem;
+                margin-top: 60px;
+            }
+            .section-card {
+                padding: 1rem;
+                margin-bottom: 1rem;
+            }
+            .section-title {
+                font-size: 1.1rem;
+            }
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 0.75rem;
+            }
+            .menu-item {
+                padding: 0.75rem;
+            }
+            .menu-item img,
+            .menu-item .menu-icon {
+                width: 40px;
+                height: 40px;
+            }
+            .menu-item h6 {
+                font-size: 0.8rem;
+            }
+            .menu-item p {
+                font-size: 0.7rem;
+            }
+            .form-control {
+                padding: 0.6rem 0.8rem;
+                font-size: 0.9rem;
+            }
+            .btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Responsive untuk mobile (maksimal lebar 480px) */
+        @media (max-width: 480px) {
+            .app-header {
+                padding: 0.5rem;
+            }
+            .app-title {
+                font-size: 1rem;
+            }
+            .main-container {
+                padding: 0.5rem;
+                margin-top: 55px;
+            }
+            .section-card {
+                padding: 0.75rem;
+            }
+            .section-title {
+                font-size: 1rem;
+            }
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+                gap: 0.5rem;
+            }
+            .menu-item {
+                padding: 0.5rem;
+            }
+            .menu-item img,
+            .menu-item .menu-icon {
+                width: 35px;
+                height: 35px;
+            }
+            .menu-item h6 {
+                font-size: 0.75rem;
+            }
+            .menu-item p {
+                font-size: 0.65rem;
+            }
+            .form-control {
+                padding: 0.5rem 0.7rem;
+                font-size: 0.85rem;
+            }
+            .btn {
+                padding: 0.5rem 0.8rem;
+                font-size: 0.85rem;
+            }
+            .quantity-controls {
+                gap: 0.25rem;
+            }
+            .quantity-btn {
+                width: 25px;
+                height: 25px;
+                font-size: 0.8rem;
+            }
+            .quantity-input {
+                width: 40px;
+                font-size: 0.8rem;
+            }
+        }
+        
+        .menu-item {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .menu-item:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .menu-item.selected {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+        
+        .menu-item.has-quantity {
+            border-color: var(--success-color);
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.1) 0%, rgba(32, 201, 151, 0.1) 100%);
+        }
+        
+        .menu-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .menu-item .menu-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .menu-empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+        
+        .menu-empty-state .menu-icon {
+            margin: 0 auto 1rem;
+            opacity: 0.5;
+        }
+        
+        .menu-item h6 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        
+        .menu-item p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+        
+        /* Quantity Controls */
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .quantity-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .quantity-btn:hover {
+            background: var(--secondary-color);
+            transform: scale(1.1);
+        }
+        
+        .quantity-btn:disabled {
+            background: var(--border-color);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .quantity-display {
+            min-width: 30px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        /* Search Input */
+        .search-container {
+            margin-bottom: 1rem;
+        }
+        
+        .search-container .input-group {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .search-container .input-group-text {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .search-container .form-control {
+            border: none;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            background: var(--card-bg);
+        }
+        
+        .search-container .form-control:focus {
+            box-shadow: none;
+            background: var(--card-bg);
+        }
+        
+        .search-container .input-group:hover {
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+            transform: translateY(-1px);
+            transition: all 0.3s ease;
+        }
+        
+        .search-container .input-group:focus-within {
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .search-container .input-group-text .fa-search {
+            transition: transform 0.3s ease;
+        }
+        
+        .search-container .input-group:focus-within .fa-search {
+            transform: scale(1.1);
+            color: #ffffff;
+        }
+        
+        .search-container .form-control::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+        
+        .search-container .btn-outline-secondary {
+            border: none;
+            background: var(--light-color);
+            color: var(--text-secondary);
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .search-container .btn-outline-secondary:hover {
+            background: var(--danger-color);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        /* Select2 Custom Styling */
+        .select2-container--bootstrap-5 .select2-selection {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            min-height: 48px;
+            background: var(--card-bg);
+        }
+        
+        .select2-container--bootstrap-5 .select2-selection--single {
+            padding: 0.75rem 1rem;
+        }
+        
+        .select2-container--bootstrap-5 .select2-selection__rendered {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        .select2-container--bootstrap-5 .select2-selection__placeholder {
+            color: var(--text-secondary);
+        }
+        
+        .select2-container--bootstrap-5 .select2-dropdown {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .select2-container--bootstrap-5 .select2-results__option {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .select2-container--bootstrap-5 .select2-results__option--highlighted[aria-selected] {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .select2-container--bootstrap-5 .select2-search__field {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem;
+        }
+        
+        .select2-container--bootstrap-5 .select2-results__option--loading {
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        
+        /* Member Option Styling */
+        .member-option {
+            padding: 0.5rem 0;
+        }
+        
+        .member-option .member-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .member-option .member-email {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.2rem;
+        }
+        
+        /* Payment Timing */
+        .payment-timing-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .payment-timing-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .payment-timing-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .payment-timing-card.selected {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+        }
+        
+        .payment-timing-card i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .payment-timing-card h6 {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        
+        .payment-timing-card small {
+            display: block;
+            margin-top: 0.25rem;
+            opacity: 0.8;
+            color: var(--text-secondary);
+        }
+        
+        .payment-timing-note {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 8px;
+            padding: 0.75rem;
+        }
+        
+        .payment-timing-note small {
+            color: var(--warning-color);
+            font-weight: 500;
+        }
+        
+        /* Payment Method */
+        .payment-method-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .payment-method-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .payment-method-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .payment-method-card.selected {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+        }
+        
+        .payment-method-card i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .payment-method-card h6 {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        
+        /* Payment Summary */
+        .payment-summary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .summary-row:last-child {
+            margin-bottom: 0;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 1rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            padding: 1rem;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 1rem;
+            font-weight: 600;
+            font-size: 1rem;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: var(--light-color);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 12px;
+            padding: 1rem;
+            font-weight: 600;
+            font-size: 1rem;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--border-color);
+            transform: translateY(-2px);
+        }
+        
+        /* Alert System */
+        .alert-container {
+            position: fixed;
+            top: 90px;
+            left: 1rem;
+            right: 1rem;
+            z-index: 1001;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        /* Loading States */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 0.5rem;
+            }
+            
+            .mobile-card {
+                padding: 1rem;
+            }
+            
+            .customer-type-grid,
+            .payment-method-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            
+            .search-container .input-group-text {
+                padding: 0.6rem 0.8rem;
+                font-size: 0.8rem;
+            }
+            
+            .search-container .form-control {
+                padding: 0.6rem 0.8rem;
+                font-size: 0.8rem;
+            }
+        }
+        
+        /* Bottom spacing for fixed buttons */
+        .content-wrapper {
+            padding-bottom: 120px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile App Header -->
+    <div class="app-header">
+        <div class="header-content">
+            <h1 class="app-title">
+                <i class="fas fa-cash-register me-2"></i>
+                Transaksi
+            </h1>
+            <div class="header-actions">
+                <button class="btn-icon" onclick="goToPesanMakanan()" title="Pesan Makanan Saja">
+                    <i class="fas fa-utensils"></i>
+                </button>
+                <!-- <button class="btn-icon" onclick="goToPesananLunas()" title="Pesanan Lunas">
+                    <i class="fas fa-receipt"></i>
+                </button> -->
+                <button class="btn-icon" onclick="goToPendingPayments()" title="Pembayaran Pending">
+                    <i class="fas fa-clock"></i>
+                </button>
+                <button class="btn-icon" onclick="goToAntrian()" title="Manage Antrian">
+                    <i class="fas fa-list-ol"></i>
+                </button>
+                <button class="btn-icon" onclick="goToResetPassword()" title="Reset Password Pelanggan">
+                    <i class="fas fa-key"></i>
+                </button>
+                <button class="btn-icon" onclick="resetForm()" title="Reset Form">
+                    <i class="fas fa-undo"></i>
+                </button>
+                <button class="btn-icon" onclick="logout()" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Container -->
+    <div class="alert-container" id="alert-container"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="content-wrapper">
+            <!-- Customer Type Selection -->
+            <div class="mobile-card show">
+                <h5 class="card-title">
+                    <i class="fas fa-users"></i>
+                    Tipe Pelanggan
+                </h5>
+                <div class="customer-type-grid">
+                    <div class="customer-type-card" onclick="selectCustomerType('member', event)">
+                        <i class="fas fa-user-check"></i>
+                        <h6>Member</h6>
+                        <p>Pelanggan terdaftar</p>
+                    </div>
+                    <div class="customer-type-card" onclick="selectCustomerType('guest', event)">
+                        <i class="fas fa-user"></i>
+                        <h6>Guest</h6>
+                        <p>Pelanggan umum</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Information -->
+            <div class="mobile-card" id="customerInfoCard" style="display: none;">
+                <h5 class="card-title">
+                    <i class="fas fa-user-circle"></i>
+                    Informasi Pelanggan
+                </h5>
+                <div class="form-group">
+                    <label class="form-label">Nama Pelanggan</label>
+                    <input type="text" class="form-control" id="customerName" placeholder="Masukkan nama pelanggan">
+                </div>
+                <div class="form-group" id="emailGroup" style="display: none;">
+                    <label class="form-label">Pilih Member (Cari berdasarkan email)</label>
+                    <select class="form-control" id="customerEmail" style="width: 100%;">
+                        <option value="">Cari email member...</option>
+                    </select>
+                </div>
+                <div class="form-group" style="display: none;">
+                    <label class="form-label">Nomor Telepon</label>
+                    <input type="tel" class="form-control" id="customerPhone" value="0" placeholder="Masukkan nomor telepon">
+                </div>
+            </div>
+
+            <!-- Vehicle Information -->
+            <div class="mobile-card" id="vehicleInfoCard" style="display: none;">
+                <h5 class="card-title">
+                    <i class="fas fa-motorcycle"></i>
+                    Informasi Kendaraan
+                </h5>
+                <div class="form-group">
+                    <label class="form-label">Jenis Layanan</label>
+                    <select class="form-control" id="jenisLayanan" onchange="updateServicePrice()">
+                        <option value="">Loading...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Plat Nomor</label>
+                    <input type="text" class="form-control" id="vehicleNumber" placeholder="Contoh: B1234ABC">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Merek & Model</label>
+                    <input type="text" class="form-control" id="vehicleBrand" placeholder="Contoh: Toyota Avanza">
+                </div>
+            </div>
+
+            <!-- Menu Selection -->
+            <div class="mobile-card" id="menuCard" style="display: none;">
+                <h5 class="card-title">
+                    <i class="fas fa-utensils"></i>
+                    Menu Kafe (Opsional)
+                </h5>
+                
+                <!-- Search Menu -->
+                <div class="form-group">
+                    <div class="search-container">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" class="form-control" id="searchMenu" placeholder="Cari menu..." oninput="filterMenus()">
+                            <button class="btn btn-outline-secondary" type="button" id="clearSearch" onclick="clearSearch()" style="display: none;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="menu-grid" id="menuGrid">
+                    <!-- Menu items will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="mobile-card" id="paymentMethodCard" style="display: none;">
+                <h5 class="card-title">
+                    <i class="fas fa-credit-card"></i>
+                    Metode Pembayaran
+                </h5>
+                
+                <!-- Payment Method Selection -->
+                <div class="payment-method-section">
+                    <h6 class="mb-2">Cara Pembayaran:</h6>
+                    <div class="payment-method-grid">
+                        <div class="payment-method-card" onclick="selectPaymentMethod('cash', event)">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <h6>Bayar Tunai</h6>
+                        </div>
+                        <div class="payment-method-card" onclick="selectPaymentMethod('midtrans', event)">
+                            <i class="fas fa-credit-card"></i>
+                            <h6>Bayar Online</h6>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Timing Selection (only show for CASH) -->
+                <div class="payment-timing-section mb-3" id="paymentTimingSection" style="display: none;">
+                    <h6 class="mb-2">Waktu Pembayaran (Khusus Tunai):</h6>
+                    <div class="payment-timing-grid">
+                        <div class="payment-timing-card" onclick="selectPaymentTiming('immediate', event)">
+                            <i class="fas fa-clock"></i>
+                            <h6>Bayar Langsung</h6>
+                            <small>Status langsung lunas</small>
+                        </div>
+                        <div class="payment-timing-card" onclick="selectPaymentTiming('later', event)">
+                            <i class="fas fa-hourglass-half"></i>
+                            <h6>Bayar Nanti</h6>
+                            <small>Bayar setelah selesai (cuci mobil saja)</small>
+                        </div>
+                    </div>
+                    <div class="payment-timing-note mt-2">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Catatan:</strong> "Bayar Nanti" hanya tersedia untuk layanan cuci mobil tanpa pesanan makanan
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Summary -->
+            <div class="mobile-card" id="paymentSummaryCard" style="display: none;">
+                <h5 class="card-title">
+                    <i class="fas fa-receipt"></i>
+                    Ringkasan Pembayaran
+                </h5>
+                <div class="payment-summary">
+                    <div class="summary-row">
+                        <span id="serviceLabel">Cuci Kendaraan:</span>
+                        <span id="servicePrice">Rp 30.000</span>
+                    </div>
+                    <div class="summary-row" id="menuSummary" style="display: none;">
+                        <span>Menu Kafe:</span>
+                        <span id="menuTotal">Rp 0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Total:</span>
+                        <span id="totalAmount">Rp 30.000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <button class="btn btn-primary" id="processButton" onclick="processTransaction()" style="display: none;">
+            <span id="processText">Proses Transaksi</span>
+            <span id="processLoading" class="spinner" style="display: none;"></span>
+        </button>
+        <button class="btn btn-secondary" onclick="resetForm()">
+            Reset Form
+        </button>
+    </div>
+
+    <!-- Midtrans Script -->
+    <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="SB-Mid-client-1Bc84-WZEI_Tvq8jH3dC9B1X"></script>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let selectedCustomerType = '';
+        let selectedMenuItems = []; // Array of objects: {id: number, quantity: number}
+        let selectedPaymentMethod = 'cash';
+        let selectedPaymentTiming = ''; // 'immediate' or 'later'
+        let menuData = [];
+        let filteredMenuData = [];
+        let jenisLayananData = []; // Data jenis layanan dari database
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, checking jQuery and Select2...');
+            console.log('jQuery version:', $.fn.jquery);
+            console.log('Select2 available:', typeof $.fn.select2 !== 'undefined');
+            
+            // Check login status first
+            checkLoginStatus();
+            
+            // Test API endpoint on page load
+            setTimeout(() => {
+                testMemberAPI();
+            }, 1000);
+            
+            // Add keyboard shortcut for search
+            document.getElementById('searchMenu').addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    clearSearch();
+                }
+            });
+            
+            loadMenuData();
+            loadJenisLayanan(); // Load jenis layanan dari database
+            handleUrlParameters();
+            selectPaymentMethod('cash', null); // Default selection - this will show payment timing section
+        });
+
+        // Check login status
+        async function checkLoginStatus() {
+            try {
+                const response = await fetch('/api-kasir/profile', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        showAlert('Sesi login telah berakhir. Mengalihkan ke halaman login...', 'warning');
+                        setTimeout(() => {
+                            window.location.href = '/kasir';
+                        }, 2000);
+                    } else {
+                        console.error('Failed to check login status:', response.status);
+                    }
+                } else {
+                    const data = await response.json();
+                    console.log('Login status OK:', data.nama);
+                }
+            } catch (error) {
+                console.error('Error checking login status:', error);
+                showAlert('Tidak dapat memverifikasi status login. Silakan login ulang.', 'warning');
+                setTimeout(() => {
+                    window.location.href = '/kasir';
+                }, 3000);
+            }
+        }
+
+        // Customer type selection - Shows all form sections immediately
+        function selectCustomerType(type, event) {
+            selectedCustomerType = type;
+            
+            // Update UI
+            document.querySelectorAll('.customer-type-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Use event.currentTarget if available, otherwise find the clicked element
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.add('selected');
+            } else {
+                // Fallback: find the card that matches the type
+                const cards = document.querySelectorAll('.customer-type-card');
+                cards.forEach(card => {
+                    if (card.textContent.toLowerCase().includes(type.toLowerCase())) {
+                        card.classList.add('selected');
+                    }
+                });
+            }
+            
+            // Show all sections with staggered animation
+            const sections = [
+                'customerInfoCard',
+                'vehicleInfoCard', 
+                'menuCard',
+                'paymentMethodCard',
+                'paymentSummaryCard',
+                'processButton'
+            ];
+            
+            sections.forEach((sectionId, index) => {
+                const section = document.getElementById(sectionId);
+                section.style.display = 'block';
+                
+                // Add show class with delay for smooth animation
+                setTimeout(() => {
+                    section.classList.add('show');
+                }, index * 100); // 100ms delay between each section
+            });
+            
+            // Show/hide email field based on type
+            const emailGroup = document.getElementById('emailGroup');
+            if (type === 'member') {
+                emailGroup.style.display = 'block';
+                // Initialize Select2 when member type is selected
+                setTimeout(() => {
+                    if (!$('#customerEmail').hasClass('select2-hidden-accessible')) {
+                        initializeMemberSelect();
+                    }
+                }, 100);
+            } else {
+                emailGroup.style.display = 'none';
+            }
+            
+            // Scroll to customer info section
+            setTimeout(() => {
+                document.getElementById('customerInfoCard').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+            }, 600); // Increased delay to account for animations
+        }
+
+        // Test API endpoint
+        async function testMemberAPI() {
+            try {
+                const response = await fetch('/api-kasir/members', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                
+                if (!response.ok) {
+                    console.error('API test failed:', response.status, response.statusText);
+                    if (response.status === 401) {
+                        console.error('Unauthorized access to members API');
+                    }
+                    return null;
+                }
+                
+                const data = await response.json();
+                console.log('API test result:', data);
+                return data;
+            } catch (error) {
+                console.error('API test error:', error);
+                return null;
+            }
+        }
+        
+        // Initialize member select with Select2
+        function initializeMemberSelect() {
+            console.log('Initializing Select2 for member selection...');
+            
+            // Test API first
+            testMemberAPI();
+            
+            // Destroy existing Select2 if it exists
+            if ($('#customerEmail').hasClass('select2-hidden-accessible')) {
+                $('#customerEmail').select2('destroy');
+            }
+            
+            // Initialize with AJAX to get data from database
+            $('#customerEmail').select2({
+                theme: 'bootstrap-5',
+                placeholder: 'Cari email member...',
+                allowClear: true,
+                language: {
+                    searching: function() {
+                        return 'Mencari member...';
+                    },
+                    noResults: function() {
+                        return 'Tidak ada member ditemukan';
+                    },
+                    inputTooShort: function() {
+                        return 'Ketik minimal 1 karakter untuk mencari';
+                    }
+                },
+                ajax: {
+                    url: '/api-kasir/members',
+                    dataType: 'json',
+                    delay: 250,
+                    minimumInputLength: 1,
+                    data: function(params) {
+                        console.log('Searching for:', params.term);
+                        return {
+                            search: params.term || '',
+                            page: params.page || 1
+                        };
+                    },
+                    processResults: function(data, params) {
+                        console.log('Received data from API:', data);
+                        params.page = params.page || 1;
+                        
+                        if (!Array.isArray(data)) {
+                            console.error('API returned non-array data:', data);
+                            return {
+                                results: [],
+                                pagination: { more: false }
+                            };
+                        }
+                        
+                        return {
+                            results: data.map(member => ({
+                                id: member.email,
+                                text: `${member.nama} (${member.email})`,
+                                member: member
+                            })),
+                            pagination: {
+                                more: false
+                            }
+                        };
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('AJAX error:', status, error);
+                        console.error('Response:', xhr.responseText);
+                        
+                        // Show fallback message
+                        showAlert('Gagal mengambil data member, silakan coba lagi', 'warning');
+                    },
+                    cache: true
+                },
+                templateResult: formatMemberOption,
+                templateSelection: formatMemberSelection
+            });
+            
+            // Handle member selection
+            $('#customerEmail').on('select2:select', function(e) {
+                console.log('Member selected:', e.params.data);
+                const data = e.params.data;
+                if (data.member) {
+                    // Auto-fill customer name when member is selected
+                    document.getElementById('customerName').value = data.member.nama;
+                }
+            });
+            
+            // Handle member clear
+            $('#customerEmail').on('select2:clear', function(e) {
+                console.log('Member cleared');
+                // Clear customer name when member is cleared
+                document.getElementById('customerName').value = '';
+            });
+            
+            // Handle Select2 open
+            $('#customerEmail').on('select2:open', function(e) {
+                console.log('Select2 opened');
+            });
+            
+            // Handle Select2 close
+            $('#customerEmail').on('select2:close', function(e) {
+                console.log('Select2 closed');
+            });
+        }
+        
+        // Format member option in dropdown
+        function formatMemberOption(member) {
+            if (!member.id) return member.text;
+            
+            return $(`
+                <div class="member-option">
+                    <div class="member-name">${member.member.nama}</div>
+                    <div class="member-email">${member.member.email}</div>
+                </div>
+            `);
+        }
+        
+        // Format selected member
+        function formatMemberSelection(member) {
+            if (!member.id) return member.text;
+            
+            return member.member ? `${member.member.nama} (${member.member.email})` : member.text;
+        }
+        
+        // Load menu data
+        async function loadMenuData() {
+            try {
+                const response = await fetch('/api/menu-kafe', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    menuData = await response.json();
+                    filteredMenuData = [...menuData]; // Initialize filtered data
+                    renderMenuGrid();
+                } else {
+                    console.error('Failed to load menu data:', response.status, response.statusText);
+                    // Show fallback menu items or empty state
+                    menuData = [];
+                    filteredMenuData = [];
+                    renderMenuGrid();
+                    showAlert('Gagal memuat data menu. Silakan refresh halaman.', 'warning');
+                }
+            } catch (error) {
+                console.error('Error loading menu:', error);
+                // Show fallback menu items or empty state
+                menuData = [];
+                filteredMenuData = [];
+                renderMenuGrid();
+                showAlert('Tidak dapat memuat data menu. Periksa koneksi internet Anda.', 'warning');
+            }
+        }
+        
+        // Load jenis layanan dari database
+        async function loadJenisLayanan() {
+            try {
+                const response = await fetch('/api/jenis-layanan', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    jenisLayananData = await response.json();
+                    renderJenisLayanan();
+                    // Set default selection dan update harga
+                    if (jenisLayananData.length > 0) {
+                        document.getElementById('jenisLayanan').value = jenisLayananData[0].nama_layanan;
+                        updateServicePrice();
+                    }
+                } else {
+                    console.error('Failed to load jenis layanan:', response.status, response.statusText);
+                    // Fallback ke default
+                    jenisLayananData = [
+                        { nama_layanan: 'Cuci Kendaraan Besar', harga: 30000 },
+                        { nama_layanan: 'Cuci Kendaraan Kecil', harga: 15000 }
+                    ];
+                    renderJenisLayanan();
+                    document.getElementById('jenisLayanan').value = 'Cuci Kendaraan Besar';
+                    updateServicePrice();
+                }
+            } catch (error) {
+                console.error('Error loading jenis layanan:', error);
+                // Fallback ke default
+                jenisLayananData = [
+                    { nama_layanan: 'Cuci Kendaraan Besar', harga: 30000 },
+                    { nama_layanan: 'Cuci Kendaraan Kecil', harga: 15000 }
+                ];
+                renderJenisLayanan();
+                document.getElementById('jenisLayanan').value = 'Cuci Kendaraan Besar';
+                updateServicePrice();
+            }
+        }
+        
+        // Render jenis layanan ke dropdown
+        function renderJenisLayanan() {
+            const select = document.getElementById('jenisLayanan');
+            let html = '';
+            jenisLayananData.forEach(layanan => {
+                html += `<option value="${layanan.nama_layanan}">${layanan.nama_layanan} - Rp ${layanan.harga.toLocaleString('id-ID')}</option>`;
+            });
+            select.innerHTML = html;
+        }
+        
+        // Check if current payment timing is still valid
+        function validatePaymentTiming() {
+            if (selectedPaymentTiming === 'later' && selectedMenuItems.length > 0) {
+                showAlert('"Bayar Nanti" tidak tersedia untuk pesanan dengan makanan. Silakan pilih "Bayar Langsung".', 'warning');
+                // Auto-switch to immediate payment
+                selectPaymentTiming('immediate', null);
+                return false;
+            }
+            return true;
+        }
+
+        // Render menu grid
+        function renderMenuGrid() {
+            const menuGrid = document.getElementById('menuGrid');
+            
+            if (!filteredMenuData || filteredMenuData.length === 0) {
+                menuGrid.innerHTML = `
+                    <div class="menu-empty-state">
+                        <div class="menu-icon">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <h6>${menuData.length === 0 ? 'Tidak ada menu tersedia' : 'Tidak ada menu yang cocok'}</h6>
+                        <p>${menuData.length === 0 ? 'Silakan coba lagi nanti' : 'Coba kata kunci lain'}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            menuGrid.innerHTML = filteredMenuData.map(menu => {
+                // Check if image exists, if not show icon by default
+                const hasImage = menu.foto_menu && menu.foto_menu.trim() !== '';
+                const quantity = selectedMenuItems.find(item => item.id === menu.id_menu)?.quantity || 0;
+                const hasQuantity = quantity > 0;
+                
+                return `
+                    <div class="menu-item ${hasQuantity ? 'has-quantity' : ''}" data-menu-id="${menu.id_menu}">
+                        ${hasImage ? 
+                            `<img src="/uploads/${menu.foto_menu}" alt="${menu.nama_menu}" onerror="handleImageError(this)">` :
+                            `<div class="menu-icon">
+                                <i class="fas fa-utensils"></i>
+                            </div>`
+                        }
+                        <h6>${menu.nama_menu}</h6>
+                        <p>Rp ${menu.harga_menu.toLocaleString('id-ID')}</p>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn" onclick="event.stopPropagation(); changeQuantity(${menu.id_menu}, -1)" ${quantity <= 0 ? 'disabled' : ''}>
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <span class="quantity-display">${quantity}</span>
+                            <button class="quantity-btn" onclick="event.stopPropagation(); changeQuantity(${menu.id_menu}, 1)">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Handle image error
+        function handleImageError(imgElement) {
+            imgElement.style.display = 'none';
+            
+            // Create icon element if it doesn't exist
+            let iconElement = imgElement.nextElementSibling;
+            if (!iconElement || !iconElement.classList.contains('menu-icon')) {
+                iconElement = document.createElement('div');
+                iconElement.className = 'menu-icon';
+                iconElement.innerHTML = '<i class="fas fa-utensils"></i>';
+                imgElement.parentNode.insertBefore(iconElement, imgElement.nextSibling);
+            }
+            
+            iconElement.style.display = 'flex';
+        }
+
+        // Filter menus based on search input
+        function filterMenus() {
+            const searchTerm = document.getElementById('searchMenu').value.toLowerCase().trim();
+            const clearButton = document.getElementById('clearSearch');
+            
+            // Show/hide clear button
+            if (searchTerm === '') {
+                clearButton.style.display = 'none';
+                filteredMenuData = [...menuData];
+            } else {
+                clearButton.style.display = 'block';
+                filteredMenuData = menuData.filter(menu => 
+                    menu.nama_menu.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            renderMenuGrid();
+        }
+        
+        // Clear search input
+        function clearSearch() {
+            document.getElementById('searchMenu').value = '';
+            document.getElementById('clearSearch').style.display = 'none';
+            filteredMenuData = [...menuData];
+            renderMenuGrid();
+        }
+        
+        // Change quantity for menu item
+        function changeQuantity(menuId, change) {
+            const existingItem = selectedMenuItems.find(item => item.id === menuId);
+            const newQuantity = (existingItem?.quantity || 0) + change;
+            
+            if (newQuantity <= 0) {
+                // Remove item if quantity is 0 or less
+                selectedMenuItems = selectedMenuItems.filter(item => item.id !== menuId);
+            } else {
+                if (existingItem) {
+                    // Update existing item
+                    existingItem.quantity = newQuantity;
+                } else {
+                    // Add new item
+                    selectedMenuItems.push({ id: menuId, quantity: newQuantity });
+                }
+            }
+            
+            // Check if "Bayar Nanti" is still valid after adding menu item
+            if (selectedPaymentTiming === 'later' && selectedMenuItems.length > 0) {
+                showAlert('"Bayar Nanti" tidak tersedia untuk pesanan dengan makanan. Silakan pilih "Bayar Langsung".', 'warning');
+                // Auto-switch to immediate payment
+                selectPaymentTiming('immediate', null);
+            }
+            
+            // Re-render to update quantity display
+            renderMenuGrid();
+            updatePaymentSummary();
+        }
+
+        // Payment timing selection
+        function selectPaymentTiming(timing, event) {
+            // Only allow payment timing selection for cash method
+            if (selectedPaymentMethod !== 'cash') {
+                showAlert('Pilihan waktu pembayaran hanya tersedia untuk pembayaran tunai.', 'warning');
+                return;
+            }
+            
+            // Check if "Bayar Nanti" can be selected (only if no menu items)
+            if (timing === 'later' && selectedMenuItems.length > 0) {
+                showAlert('"Bayar Nanti" hanya tersedia untuk layanan cuci mobil saja. Jika ada pesanan makanan, wajib bayar langsung.', 'warning');
+                return;
+            }
+            
+            selectedPaymentTiming = timing;
+            
+            // Update UI
+            document.querySelectorAll('.payment-timing-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Use event.currentTarget if available, otherwise find the clicked element
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.add('selected');
+            } else {
+                // Fallback: find the card that matches the timing
+                const cards = document.querySelectorAll('.payment-timing-card');
+                cards.forEach(card => {
+                    if (card.textContent.toLowerCase().includes(timing.toLowerCase())) {
+                        card.classList.add('selected');
+                    }
+                });
+            }
+        }
+        
+        // Payment method selection
+        function selectPaymentMethod(method, event) {
+            selectedPaymentMethod = method;
+            
+            // Update UI
+            document.querySelectorAll('.payment-method-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Use event.currentTarget if available, otherwise find the clicked element
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.add('selected');
+            } else {
+                // Fallback: find the card that matches the method
+                const cards = document.querySelectorAll('.payment-method-card');
+                cards.forEach(card => {
+                    if (card.textContent.toLowerCase().includes(method.toLowerCase())) {
+                        card.classList.add('selected');
+                    }
+                });
+            }
+            
+            // Show/hide payment timing section based on payment method
+            const paymentTimingSection = document.getElementById('paymentTimingSection');
+            if (paymentTimingSection) {
+                if (method === 'cash') {
+                    paymentTimingSection.style.display = 'block';
+                    // Auto-select immediate payment as default for cash
+                    if (!selectedPaymentTiming) {
+                        selectPaymentTiming('immediate', null);
+                    }
+                } else {
+                    paymentTimingSection.style.display = 'none';
+                    // Reset payment timing for non-cash methods
+                    selectedPaymentTiming = 'immediate';
+                }
+            }
+        }
+
+        // Update service price based on selected service
+        function updateServicePrice() {
+            const selectedService = document.getElementById('jenisLayanan').value;
+            const serviceLabel = document.getElementById('serviceLabel');
+            const servicePrice = document.getElementById('servicePrice');
+            
+            if (!selectedService) return;
+            
+            // Cari harga dari data jenis layanan
+            const layanan = jenisLayananData.find(item => item.nama_layanan === selectedService);
+            let price = layanan ? layanan.harga : 30000; // fallback default
+            
+            serviceLabel.textContent = selectedService + ':';
+            servicePrice.textContent = `Rp ${price.toLocaleString('id-ID')}`;
+            
+            // Update total
+            updatePaymentSummary();
+        }
+
+        // Update payment summary
+        function updatePaymentSummary() {
+            const selectedService = document.getElementById('jenisLayanan').value;
+            let servicePrice = 30000; // default
+            
+            // Cari harga dari data jenis layanan
+            if (selectedService) {
+                const layanan = jenisLayananData.find(item => item.nama_layanan === selectedService);
+                servicePrice = layanan ? layanan.harga : 30000;
+            }
+            
+            const menuTotal = selectedMenuItems.reduce((total, item) => {
+                const menu = menuData.find(m => m.id_menu === item.id);
+                return total + (menu ? menu.harga_menu * item.quantity : 0);
+            }, 0);
+            
+            const total = servicePrice + menuTotal;
+            
+            document.getElementById('menuTotal').textContent = `Rp ${menuTotal.toLocaleString('id-ID')}`;
+            document.getElementById('totalAmount').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+            
+            // Show/hide menu summary
+            const menuSummary = document.getElementById('menuSummary');
+            if (menuTotal > 0) {
+                menuSummary.style.display = 'flex';
+            } else {
+                menuSummary.style.display = 'none';
+            }
+        }
+
+        // Form validation
+        function validateForm() {
+            const customerName = document.getElementById('customerName').value.trim();
+            const customerPhone = document.getElementById('customerPhone').value.trim();
+            const vehicleNumber = document.getElementById('vehicleNumber').value.trim();
+            const vehicleBrand = document.getElementById('vehicleBrand').value.trim();
+            
+            if (!selectedCustomerType) {
+                showAlert('Pilih tipe pelanggan terlebih dahulu', 'warning');
+                return false;
+            }
+            
+            // Additional validation for member
+            if (selectedCustomerType === 'member') {
+                const selectedMember = $('#customerEmail').val();
+                if (!selectedMember) {
+                    showAlert('Pilih member berdasarkan email terlebih dahulu', 'warning');
+                    return false;
+                }
+            }
+            
+            if (!customerName) {
+                showAlert('Nama pelanggan wajib diisi', 'warning');
+                return false;
+            }
+            
+            // Auto-fill phone number with "0" if empty (field is hidden)
+            if (!customerPhone) {
+                document.getElementById('customerPhone').value = '0';
+            }
+            
+            if (!vehicleNumber) {
+                showAlert('Plat nomor kendaraan wajib diisi', 'warning');
+                return false;
+            }
+            
+            if (!vehicleBrand) {
+                showAlert('Merek kendaraan wajib diisi', 'warning');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Process transaction
+        async function processTransaction() {
+            try {
+                // Validate required variables
+                if (typeof selectedCustomerType === 'undefined' || !selectedCustomerType) {
+                    showAlert('Pilih tipe pelanggan terlebih dahulu', 'warning');
+                    return;
+                }
+                
+                // Payment timing validation only required for cash method
+                if (selectedPaymentMethod === 'cash') {
+                    if (typeof selectedPaymentTiming === 'undefined' || !selectedPaymentTiming) {
+                        showAlert('Pilih waktu pembayaran terlebih dahulu', 'warning');
+                        return;
+                    }
+                } else {
+                    // For non-cash methods, set default timing
+                    selectedPaymentTiming = 'immediate';
+                }
+                
+                if (typeof selectedPaymentMethod === 'undefined' || !selectedPaymentMethod) {
+                    showAlert('Pilih metode pembayaran terlebih dahulu', 'warning');
+                    return;
+                }
+                
+                if (!validateForm()) return;
+                
+                const processButton = document.getElementById('processButton');
+                const processText = document.getElementById('processText');
+                const processLoading = document.getElementById('processLoading');
+                
+                // Validate DOM elements
+                if (!processButton || !processText || !processLoading) {
+                    console.error('Required DOM elements not found');
+                    showAlert('Terjadi kesalahan pada interface. Silakan refresh halaman.', 'danger');
+                    return;
+                }
+                
+                // Show loading state
+                processButton.classList.add('loading');
+                processText.style.display = 'none';
+                processLoading.style.display = 'inline-block';
+                
+                const formData = {
+                    customer_type: selectedCustomerType,
+                    customer_name: document.getElementById('customerName').value.trim(),
+                    customer_email: selectedCustomerType === 'member' ? $('#customerEmail').val() : '',
+                    customer_phone: document.getElementById('customerPhone').value.trim(),
+                    vehicle_number: document.getElementById('vehicleNumber').value.trim(),
+                    vehicle_brand: document.getElementById('vehicleBrand').value.trim(),
+                    jenis_layanan: document.getElementById('jenisLayanan').value,
+                    menu_items: selectedMenuItems.map(item => ({
+                        id_menu: item.id,
+                        jumlah: item.quantity
+                    })),
+                    metode_pembayaran: selectedPaymentMethod,
+                    payment_timing: selectedPaymentTiming
+                };
+                
+                console.log('=== TRANSACTION PROCESSING ===');
+                console.log('Selected customer type:', selectedCustomerType);
+                console.log('Selected payment method:', selectedPaymentMethod);
+                console.log('Selected menu items:', selectedMenuItems);
+                console.log('Sending transaction data:', formData);
+                
+                const response = await fetch('/api-kasir/bayar-gabungan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    console.log('✅ Transaction successful!');
+                    console.log('📋 Response data:', data);
+                    
+                    if (selectedPaymentMethod === 'midtrans' && (data.snap_token || data.token)) {
+                        // Handle Midtrans payment
+                        const midtransToken = data.snap_token || data.token;
+                        console.log('🎯 Midtrans payment detected');
+                        console.log('🎫 Token:', midtransToken);
+                        console.log('🔗 Redirect URL:', data.redirect_url);
+                        
+                        showAlert('Transaksi berhasil! Membuka halaman pembayaran Midtrans...', 'success');
+                        
+                        // ✅ PERBAIKAN: Gunakan Snap popup
+                        setTimeout(() => {
+                            if (typeof snap !== 'undefined' && snap.pay) {
+                                console.log('🚀 Opening Midtrans Snap popup...');
+                                snap.pay(midtransToken, {
+                                    onSuccess: function(result) {
+                                        console.log('✅ Payment success:', result);
+                                        showAlert('Pembayaran berhasil!', 'success');
+                                        resetForm();
+                                    },
+                                    onPending: function(result) {
+                                        console.log('⏳ Payment pending:', result);
+                                        showAlert('Pembayaran pending. Silakan selesaikan pembayaran.', 'warning');
+                                        resetForm();
+                                    },
+                                    onError: function(result) {
+                                        console.error('❌ Payment error:', result);
+                                        showAlert('Pembayaran gagal. Silakan coba lagi.', 'danger');
+                                    },
+                                    onClose: function() {
+                                        console.log('ℹ Payment popup closed');
+                                        showAlert('Anda menutup popup pembayaran.', 'info');
+                                    }
+                                });
+                            } else if (data.redirect_url) {
+                                console.log('🚀 Redirecting to Midtrans payment page...');
+                                window.location.href = data.redirect_url;
+                            } else {
+                                console.error('❌ No Snap SDK or redirect URL available');
+                                showAlert('Gagal membuka halaman pembayaran. Silakan hubungi admin.', 'danger');
+                            }
+                        }, 1000);
+                    } else {
+                        // Handle cash payment success
+                        console.log('💵 Cash payment successful');
+                        showAlert('Transaksi berhasil diproses!', 'success');
+                        resetForm();
+                    }
+                } else {
+                    console.error('Server error response:', data);
+                    let errorMessage = 'Gagal memproses transaksi';
+                    
+                    if (data.error) {
+                        errorMessage = data.error;
+                    } else if (data.message) {
+                        errorMessage = data.message;
+                    }
+                    
+                    if (response.status === 401) {
+                        errorMessage = 'Sesi login telah berakhir. Silakan login ulang.';
+                        setTimeout(() => {
+                            window.location.href = '/kasir';
+                        }, 2000);
+                    } else if (response.status === 400) {
+                        errorMessage = data.error || 'Data yang dimasukkan tidak valid';
+                    } else if (response.status === 500) {
+                        errorMessage = data.error || 'Terjadi kesalahan pada server';
+                    }
+                    
+                    showAlert(errorMessage, 'danger');
+                }
+            } catch (error) {
+                console.error('Transaction error:', error);
+                console.error('Error stack:', error.stack);
+                
+                let errorMessage = 'Terjadi kesalahan pada server';
+                
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    errorMessage = 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
+                } else if (error.name === 'TypeError' && error.message.includes('currentTarget')) {
+                    errorMessage = 'Terjadi kesalahan pada interface. Silakan refresh halaman dan coba lagi.';
+                } else if (error.message) {
+                    errorMessage = error.message;
+                }
+                
+                showAlert(errorMessage, 'danger');
+            } finally {
+                // Reset loading state
+                const processButton = document.getElementById('processButton');
+                const processText = document.getElementById('processText');
+                const processLoading = document.getElementById('processLoading');
+                
+                if (processButton) {
+                    processButton.classList.remove('loading');
+                }
+                if (processText) {
+                    processText.style.display = 'inline';
+                }
+                if (processLoading) {
+                    processLoading.style.display = 'none';
+                }
+            }
+        }
+
+        // Reset form
+        function resetForm() {
+            // Reset selections
+            selectedCustomerType = '';
+            selectedMenuItems = [];
+            selectedPaymentMethod = 'cash';
+            selectedPaymentTiming = '';
+            
+            // Reset search
+            document.getElementById('searchMenu').value = '';
+            filteredMenuData = [...menuData];
+            
+            // Reset UI
+            document.querySelectorAll('.customer-type-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.querySelectorAll('.payment-timing-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.querySelectorAll('.payment-method-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Reset form fields
+            document.getElementById('customerName').value = '';
+            $('#customerEmail').val(null).trigger('change'); // Reset Select2
+            document.getElementById('customerPhone').value = '0'; // Auto-fill with "0" (field is hidden)
+            document.getElementById('vehicleNumber').value = '';
+            document.getElementById('vehicleBrand').value = '';
+            document.getElementById('jenisLayanan').value = 'Cuci Kendaraan Besar'; // Reset to default
+            
+            // Hide all cards and remove show class (will be shown when customer type is selected)
+            const sections = [
+                'customerInfoCard',
+                'vehicleInfoCard',
+                'menuCard',
+                'paymentMethodCard',
+                'paymentSummaryCard',
+                'processButton'
+            ];
+            
+            sections.forEach(sectionId => {
+                const section = document.getElementById(sectionId);
+                section.style.display = 'none';
+                section.classList.remove('show');
+            });
+            
+            // Hide payment timing section
+            const paymentTimingSection = document.getElementById('paymentTimingSection');
+            if (paymentTimingSection) {
+                paymentTimingSection.style.display = 'none';
+            }
+            
+            // Ensure customer type card is visible
+            const customerTypeCard = document.querySelector('.mobile-card:first-child');
+            if (customerTypeCard) {
+                customerTypeCard.classList.add('show');
+            }
+            
+            // Reset payment summary
+            updatePaymentSummary();
+            
+            // Select default payment method
+            selectPaymentMethod('cash', null);
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            const alertId = 'alert-' + Date.now();
+            
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" id="${alertId}" role="alert">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : type === 'danger' ? 'times-circle' : 'info-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Auto dismiss after 5 seconds
+            setTimeout(() => {
+                const alert = document.getElementById(alertId);
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        // Go to pesan makanan page
+        function goToPesanMakanan() {
+            window.location.href = '/kasir/pesan-makanan';
+        }
+
+        // Go to pesanan lunas page
+        function goToPesananLunas() {
+            window.location.href = '/kasir/pesanan-lunas';
+        }
+
+        // Go to antrian page
+        function goToAntrian() {
+            window.location.href = '/kasir/antrian';
+        }
+
+        // Go to pending payments page
+        function goToPendingPayments() {
+            window.location.href = '/kasir/pending-payments';
+        }
+
+        // Go to reset password page
+        function goToResetPassword() {
+            window.location.href = '/kasir/reset-password';
+        }
+
+        // Logout function
+        function logout() {
+            fetch('/api-kasir/logout', {
+                method: 'POST',
+                credentials: 'include'
+            }).then(() => {
+                window.location.href = '/kasir';
+            }).catch(error => {
+                console.error('Logout error:', error);
+                window.location.href = '/kasir';
+            });
+        }
+
+        // Handle URL parameters for Midtrans callback
+        function handleUrlParameters() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const status = urlParams.get('status');
+            const orderId = urlParams.get('order_id');
+            
+            if (status && orderId) {
+                if (status === 'success') {
+                    showAlert('Pembayaran berhasil!', 'success');
+                } else if (status === 'pending') {
+                    showAlert('Pembayaran pending, silakan selesaikan pembayaran', 'warning');
+                } else if (status === 'error') {
+                    showAlert('Pembayaran gagal, silakan coba lagi', 'danger');
+                }
+                
+                // Clear URL parameters
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        }
+
+        // Form progression logic (currently disabled - all sections shown at once)
+        function checkFormProgress() {
+            // This function is kept for potential future use
+            // Currently, all sections are shown immediately when customer type is selected
+            const customerName = document.getElementById('customerName').value.trim();
+            // Auto-fill phone with "0" since field is hidden
+            if (!document.getElementById('customerPhone').value) {
+                document.getElementById('customerPhone').value = '0';
+            }
+            const customerPhone = document.getElementById('customerPhone').value.trim();
+            const vehicleNumber = document.getElementById('vehicleNumber').value.trim();
+            const vehicleBrand = document.getElementById('vehicleBrand').value.trim();
+            
+            // Show vehicle info if customer info is complete
+            if (customerName && customerPhone) {
+                document.getElementById('vehicleInfoCard').style.display = 'block';
+            }
+            
+            // Show menu card if vehicle info is complete
+            if (vehicleNumber && vehicleBrand) {
+                document.getElementById('menuCard').style.display = 'block';
+            }
+            
+            // Show payment method and summary if all required fields are filled
+            if (customerName && customerPhone && vehicleNumber && vehicleBrand) {
+                document.getElementById('paymentMethodCard').style.display = 'block';
+                document.getElementById('paymentSummaryCard').style.display = 'block';
+                document.getElementById('processButton').style.display = 'block';
+            }
+        }
+
+        // Add event listeners for real-time validation (optional)
+        // These can be used for real-time validation if needed in the future
+    </script>
+</body>
+</html> 

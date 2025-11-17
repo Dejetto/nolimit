@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Status Antrian - Admin</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .admin-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        
+        .status-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+        }
+        
+        .status-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .status-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 20px;
+            color: white;
+        }
+        
+        .status-icon.waiting {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+        }
+        
+        .status-icon.processing {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+        
+        .status-icon.completed {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+        
+        .status-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+            color: #2c3e50;
+        }
+        
+        .status-subtitle {
+            color: #6c757d;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        
+        .queue-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .queue-item:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .customer-info h6 {
+            margin: 0;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .customer-info p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-badge.waiting {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .status-badge.processing {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-badge.completed {
+            background: #e2e3e5;
+            color: #383d41;
+            border: 1px solid #d6d8db;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn-action {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-start {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-start:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+        
+        .btn-complete {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .btn-complete:hover {
+            background: #138496;
+            transform: translateY(-1px);
+        }
+        
+        .btn-cancel {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-cancel:hover {
+            background: #c82333;
+            transform: translateY(-1px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-icon {
+            font-size: 48px;
+            color: #bdc3c7;
+            margin-bottom: 15px;
+        }
+        
+        .refresh-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .refresh-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        
+        .refresh-btn i {
+            margin-right: 8px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: #28a745;
+        }
+        
+        .notification.error {
+            background: #dc3545;
+        }
+        
+        .notification.info {
+            background: #17a2b8;
+        }
+        
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 15px;
+                margin: 15px;
+            }
+            
+            .item-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .action-buttons {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="text-center mb-4">
+            <h1><i class="fas fa-cogs"></i> Update Status Antrian</h1>
+            <p class="text-muted">Kelola status antrian cuci kendaraan secara real-time</p>
+        </div>
+        
+        <!-- Refresh Section -->
+        <div class="refresh-section">
+            <button class="refresh-btn" onclick="refreshAllData()">
+                <i class="fas fa-sync-alt"></i>
+                Refresh Data
+            </button>
+        </div>
+        
+        <!-- Waiting Queue -->
+        <div class="status-card">
+            <div class="status-header">
+                <div class="status-icon waiting">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div>
+                    <h3 class="status-title">Antrian Menunggu</h3>
+                    <p class="status-subtitle">Kendaraan yang sedang menunggu untuk dicuci</p>
+                </div>
+            </div>
+            <div id="waitingQueue">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <p>Tidak ada antrian menunggu</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Processing Queue -->
+        <div class="status-card">
+            <div class="status-header">
+                <div class="status-icon processing">
+                    <i class="fas fa-play"></i>
+                </div>
+                <div>
+                    <h3 class="status-title">Sedang Diproses</h3>
+                    <p class="status-subtitle">Kendaraan yang sedang dicuci</p>
+                </div>
+            </div>
+            <div id="processingQueue">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <p>Tidak ada kendaraan yang sedang diproses</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Completed Queue -->
+        <div class="status-card">
+            <div class="status-header">
+                <div class="status-icon completed">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div>
+                    <h3 class="status-title">Selesai</h3>
+                    <p class="status-subtitle">Kendaraan yang sudah selesai dicuci</p>
+                </div>
+            </div>
+            <div id="completedQueue">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                    <i class="fas fa-check-circle"></i>
+                    </div>
+                    <p>Tidak ada kendaraan yang selesai</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Running Text Preview -->
+        <div class="status-card">
+            <div class="status-header">
+                <div class="status-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <div>
+                    <h3 class="status-title">Pesan Layar</h3>
+                    <p class="status-subtitle">Preview pesan yang ditampilkan di layar publik</p>
+                </div>
+            </div>
+            <div id="runningTextPreview">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-comment"></i>
+                    </div>
+                    <p>Tidak ada pesan untuk ditampilkan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Socket.IO connection
+        const socket = io();
+        
+        // Global variables
+        let queueData = {
+            waiting: [],
+            current: [],
+            completed: []
+        };
+        
+        // Connection status
+        socket.on('connect', () => {
+            console.log('Connected to server');
+            showNotification('Terhubung ke server', 'success');
+        });
+        
+        socket.on('disconnect', () => {
+            console.log('Disconnected from server');
+            showNotification('Terputus dari server', 'error');
+        });
+        
+        // Queue updates
+        socket.on('queue-update', (data) => {
+            console.log('Queue update received:', data);
+            queueData = data;
+            updateQueueDisplay();
+        });
+        
+        // Update queue display
+        function updateQueueDisplay() {
+            updateQueueSection('waitingQueue', queueData.waiting || [], 'waiting');
+            updateQueueSection('processingQueue', queueData.current || [], 'processing');
+            updateQueueSection('completedQueue', queueData.completed || [], 'completed');
+            updateRunningTextPreview(queueData.runningTexts || []);
+        }
+        
+        // Update specific queue section
+        function updateQueueSection(sectionId, items, type) {
+            const section = document.getElementById(sectionId);
+            
+            if (items.length === 0) {
+                // Show empty state
+                section.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-${type === 'waiting' ? 'list' : type === 'processing' ? 'clock' : 'check-circle'}"></i>
+                        </div>
+                        <p>Tidak ada kendaraan ${type === 'waiting' ? 'antrian menunggu' : type === 'processing' ? 'yang sedang diproses' : 'yang sudah selesai'}</p>
+                    </div>
+                `;
+            } else {
+                // Show items
+                section.innerHTML = items.map((item, index) => `
+                    <div class="queue-item">
+                        <div class="item-header">
+                            <div class="customer-info">
+                                <h6>${item.nama_pelanggan || 'Guest'}</h6>
+                                <p>${item.jenis_layanan || 'Cuci Standar'}</p>
+                                <small class="text-muted">ID: ${item.id}</small>
+                            </div>
+                            <span class="status-badge ${type}">${getStatusText(type)}</span>
+                        </div>
+                        <div class="action-buttons">
+                            ${getActionButtons(item, type)}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        // Update running text preview
+        function updateRunningTextPreview(runningTexts) {
+            const previewSection = document.getElementById('runningTextPreview');
+            
+            if (!runningTexts || runningTexts.length === 0) {
+                previewSection.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-comment"></i>
+                        </div>
+                        <p>Tidak ada pesan untuk ditampilkan</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            if (runningTexts.length === 1) {
+                // Single message
+                previewSection.innerHTML = `
+                    <div class="queue-item">
+                        <div class="item-header">
+                            <div class="customer-info">
+                                <h6>Pesan Layar</h6>
+                                <p>${runningTexts[0].pesan}</p>
+                                <small class="text-muted">ID: ${runningTexts[0].id}</small>
+                            </div>
+                            <span class="status-badge" style="background: #e3f2fd; color: #1976d2; border: 1px solid #bbdefb;">Aktif</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Multiple messages
+                previewSection.innerHTML = `
+                    <div class="queue-item">
+                        <div class="item-header">
+                            <div class="customer-info">
+                                <h6>Pesan Layar (${runningTexts.length} pesan)</h6>
+                                <p>${runningTexts.map(item => item.pesan).join(' • ')}</p>
+                                <small class="text-muted">Multiple messages active</small>
+                            </div>
+                            <span class="status-badge" style="background: #e8f5e8; color: #2e7d32; border: 1px solid #c8e6c9;">Multiple</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        // Get status text
+        function getStatusText(type) {
+            switch(type) {
+                case 'waiting': return 'Menunggu';
+                case 'processing': return 'Diproses';
+                case 'completed': return 'Selesai';
+                default: return 'Unknown';
+            }
+        }
+        
+        // Get action buttons based on status
+        function getActionButtons(item, type) {
+            switch(type) {
+                case 'waiting':
+                    return `
+                        <button class="btn-action btn-start" onclick="updateStatus(${item.id}, 'sedang_dicuci')">
+                            <i class="fas fa-play"></i> Mulai Cuci
+                        </button>
+                        <button class="btn-action btn-cancel" onclick="updateStatus(${item.id}, 'dibatalkan')">
+                            <i class="fas fa-times"></i> Batalkan
+                        </button>
+                    `;
+                case 'processing':
+                    return `
+                        <button class="btn-action btn-complete" onclick="updateStatus(${item.id}, 'selesai')">
+                            <i class="fas fa-check"></i> Selesai
+                        </button>
+                    `;
+                case 'completed':
+                    return `
+                        <span class="text-muted">Selesai</span>
+                    `;
+                default:
+                    return '';
+            }
+        }
+        
+        // Update order status
+        async function updateStatus(orderId, newStatus) {
+            try {
+                const response = await fetch('/api-adm/update-order-status', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        orderId: orderId,
+                        status: newStatus
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(`Status berhasil diupdate ke: ${getStatusText(newStatus)}`, 'success');
+                    
+                    // Request queue update
+                    socket.emit('request-queue-update');
+                } else {
+                    showNotification(`Gagal update status: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error updating status:', error);
+                showNotification('Error saat update status', 'error');
+            }
+        }
+        
+        // Refresh all data
+        function refreshAllData() {
+            console.log('Manual refresh requested');
+            socket.emit('request-queue-update');
+            
+            // Add loading animation to refresh button
+            const refreshBtn = document.querySelector('.refresh-btn i');
+            refreshBtn.classList.add('fa-spin');
+            
+            setTimeout(() => {
+                refreshBtn.classList.remove('fa-spin');
+            }, 1000);
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            if (socket.connected) {
+                socket.emit('request-queue-update');
+            }
+        }, 30000);
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Admin queue update page loaded');
+            
+            // Request initial data
+            socket.emit('request-queue-update');
+        });
+    </script>
+</body>
+</html>

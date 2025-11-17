@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antrian Cuci Kendaraan - Nolimit TA</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .queue-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .queue-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .queue-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .queue-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .queue-card.current {
+            border: 3px solid #28a745;
+            background: linear-gradient(135deg, #f8fff9 0%, #ffffff 100%);
+        }
+        
+        .queue-card.waiting {
+            border: 3px solid #ffc107;
+            background: linear-gradient(135deg, #fffdf8 0%, #ffffff 100%);
+        }
+        
+        .queue-card.completed {
+            border: 3px solid #6c757d;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .card-icon.current {
+            background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+        }
+        
+        .card-icon.waiting {
+            background: linear-gradient(135deg, #606060, #4a4a4a);
+        }
+        
+        .card-icon.completed {
+            background: linear-gradient(135deg, #4a4a4a, #2d2d2d);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+            color: #1a1a1a;
+        }
+        
+        .card-subtitle {
+            color: #6c757d;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        
+        .queue-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .queue-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        
+        .queue-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .queue-number {
+            background: #1a1a1a;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .queue-info {
+            flex: 1;
+        }
+        
+        .customer-name {
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 5px;
+        }
+        
+        .service-type {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 3px;
+        }
+        
+        .queue-time {
+            color: #1a1a1a;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-icon {
+            font-size: 48px;
+            color: #606060;
+            margin-bottom: 15px;
+        }
+        
+        .status-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 15px;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            font-size: 0.9rem;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #1a1a1a;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .last-update {
+            text-align: center;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+        
+        .refresh-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .refresh-button:hover {
+            background: #2d2d2d;
+            transform: scale(1.1);
+        }
+        
+        /* Running Text Styles */
+        .running-text-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .running-text-wrapper {
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .running-text {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            white-space: nowrap;
+            animation: scrollText 30s linear infinite;
+            padding: 10px 0;
+        }
+        
+        .running-text i {
+            color: #1a1a1a;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        
+        .running-text span {
+            color: #1a1a1a;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+        
+        @keyframes scrollText {
+            0% {
+                transform: translateX(100%);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+        
+        /* Pause animation on hover */
+        .running-text:hover {
+            animation-play-state: paused;
+        }
+        
+        /* Multiple messages support */
+        .running-text.multiple {
+            animation: scrollTextMultiple 60s linear infinite;
+        }
+        
+        @keyframes scrollTextMultiple {
+            0%, 25% {
+                transform: translateX(100%);
+            }
+            5%, 20% {
+                transform: translateX(0);
+            }
+            30%, 55% {
+                transform: translateX(-100%);
+            }
+            35%, 50% {
+                transform: translateX(-200%);
+            }
+            60%, 85% {
+                transform: translateX(-300%);
+            }
+            65%, 80% {
+                transform: translateX(-400%);
+            }
+            90%, 100% {
+                transform: translateX(-500%);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .queue-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .queue-card {
+                padding: 20px;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .card-icon {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+        }
+        
+        /* Custom scrollbar */
+        .queue-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .queue-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        
+        .queue-list::-webkit-scrollbar-thumb {
+            background: #1a1a1a;
+            border-radius: 3px;
+        }
+        
+        .queue-list::-webkit-scrollbar-thumb:hover {
+            background: #2d2d2d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Indicator -->
+    <div class="status-indicator" id="statusIndicator">
+        <div class="status-dot"></div>
+        <span id="statusText">Terhubung</span>
+    </div>
+    
+    <div class="queue-container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-motorcycle"></i> Antrian Cuci Kendaraan</h1>
+            <p>Informasi real-time antrian cuci kendaraan Nolimit TA</p>
+        </div>
+        
+        <!-- Running Text Section -->
+        <div class="running-text-container" id="runningTextContainer">
+            <div class="running-text-wrapper">
+                <div class="running-text" id="runningText">
+                    <i class="fas fa-bullhorn"></i>
+                    <span id="runningTextContent">Loading pesan...</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Queue Grid -->
+        <div class="queue-grid">
+            <!-- Current Queue -->
+            <div class="queue-card current">
+                <div class="card-header">
+                    <div class="card-icon current">
+                        <i class="fas fa-play"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Sedang Diproses</h3>
+                        <p class="card-subtitle">Kendaraan yang sedang dicuci</p>
+                    </div>
+                </div>
+                <div class="queue-list" id="currentQueue">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <p>Tidak ada kendaraan yang sedang diproses</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Waiting Queue -->
+            <div class="queue-card waiting">
+                <div class="card-header">
+                    <div class="card-icon waiting">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Menunggu</h3>
+                        <p class="card-subtitle">Antrian kendaraan berikutnya</p>
+                    </div>
+                </div>
+                <div class="queue-list" id="waitingQueue">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-list"></i>
+                        </div>
+                        <p>Tidak ada antrian menunggu</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Completed Queue -->
+            <div class="queue-card completed">
+                <div class="card-header">
+                    <div class="card-icon completed">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Selesai</h3>
+                        <p class="card-subtitle">Kendaraan yang sudah selesai</p>
+                    </div>
+                </div>
+                <div class="queue-list" id="completedQueue">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <p>Tidak ada kendaraan selesai</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Last Update -->
+        <div class="last-update">
+            <p>Terakhir diperbarui: <span id="lastUpdate">-</span></p>
+        </div>
+    </div>
+    
+    <!-- Refresh Button -->
+    <button class="refresh-button" onclick="refreshQueue()" title="Refresh Antrian">
+        <i class="fas fa-sync-alt"></i>
+    </button>
+
+    <script>
+        // Socket.IO connection with auto-reconnection
+        const socket = io({
+            reconnection: true,
+            reconnectionDelay: 1000,
+            reconnectionAttempts: 10,
+            timeout: 20000,
+            transports: ['websocket', 'polling']
+        });
+        
+        // Load initial queue data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadInitialQueueData();
+            // Set up auto-refresh every 10 seconds as backup
+            setInterval(() => {
+                console.log('Auto-refresh triggered');
+                loadInitialQueueData();
+            }, 10000);
+        });
+        
+        // Load initial queue data
+        async function loadInitialQueueData() {
+            try {
+                console.log('Loading initial queue data...');
+                const response = await fetch('/api-queue/queue-data');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Initial queue data loaded:', data);
+                    console.log('Data structure:', {
+                        current: data.current?.length || 0,
+                        waiting: data.waiting?.length || 0,
+                        completed: data.completed?.length || 0,
+                        runningTexts: data.runningTexts?.length || 0
+                    });
+                    updateQueueDisplay(data);
+                    updateRunningText(data.runningTexts || []);
+                    updateLastUpdate();
+                } else {
+                    console.error('Failed to load initial queue data:', response.status);
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('Error loading initial queue data:', error);
+                showEmptyState();
+            }
+        }
+        
+        // Show empty state if data loading fails
+        function showEmptyState() {
+            updateQueueSection('currentQueue', [], 'current');
+            updateQueueSection('waitingQueue', [], 'waiting');
+            updateQueueSection('completedQueue', [], 'completed');
+        }
+        
+        // Manual refresh function
+        function refreshQueue() {
+            console.log('Manual refresh requested');
+            loadInitialQueueData();
+            
+            // Show refresh feedback
+            const refreshBtn = document.querySelector('.refresh-button');
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            refreshBtn.disabled = true;
+            
+            setTimeout(() => {
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+                refreshBtn.disabled = false;
+            }, 2000);
+        }
+        
+        // Connection status
+        socket.on('connect', () => {
+            console.log('Connected to server');
+            updateStatus('Terhubung', 'success');
+        });
+        
+        socket.on('disconnect', () => {
+            console.log('Disconnected from server');
+            updateStatus('Terputus', 'danger');
+        });
+        
+        socket.on('connect_error', () => {
+            console.log('Connection error');
+            updateStatus('Error Koneksi', 'warning');
+        });
+        
+        // Queue updates
+        socket.on('queue-update', (data) => {
+            console.log('Queue update received:', data);
+            updateQueueDisplay(data);
+            updateRunningText(data.runningTexts || []);
+            updateLastUpdate();
+        });
+        
+        // Update status indicator
+        function updateStatus(text, type) {
+            const statusText = document.getElementById('statusText');
+            const statusDot = document.querySelector('.status-dot');
+            
+            statusText.textContent = text;
+            
+            // Update color based on type
+            if (type === 'success') {
+                statusDot.style.background = '#1a1a1a';
+            } else if (type === 'danger') {
+                statusDot.style.background = '#4a4a4a';
+            } else if (type === 'warning') {
+                statusDot.style.background = '#606060';
+            }
+        }
+        
+        // Update queue display
+        function updateQueueDisplay(data) {
+            console.log('Updating queue display with data:', data);
+            
+            // Update current queue
+            updateQueueSection('currentQueue', data.current || [], 'current');
+            
+            // Update waiting queue
+            updateQueueSection('waitingQueue', data.waiting || [], 'waiting');
+            
+            // Update completed queue
+            updateQueueSection('completedQueue', data.completed || [], 'completed');
+        }
+        
+        // Update running text
+        function updateRunningText(runningTexts) {
+            const runningTextContent = document.getElementById('runningTextContent');
+            const runningTextElement = document.getElementById('runningText');
+            
+            if (!runningTexts || runningTexts.length === 0) {
+                runningTextContent.textContent = 'Tidak ada pesan untuk ditampilkan';
+                runningTextElement.classList.remove('multiple');
+                return;
+            }
+            
+            if (runningTexts.length === 1) {
+                // Single message
+                runningTextContent.textContent = runningTexts[0].pesan;
+                runningTextElement.classList.remove('multiple');
+            } else {
+                // Multiple messages - combine with separators
+                const combinedText = runningTexts.map(item => item.pesan).join(' • ');
+                runningTextContent.textContent = combinedText;
+                runningTextElement.classList.add('multiple');
+            }
+            
+            console.log('Running text updated:', runningTexts);
+        }
+        
+        // Update specific queue section
+        function updateQueueSection(sectionId, items, type) {
+            const section = document.getElementById(sectionId);
+            console.log(`Updating section ${sectionId} with ${items.length} items of type ${type}:`, items);
+            
+            if (items.length === 0) {
+                // Show empty state
+                section.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-${type === 'current' ? 'clock' : type === 'waiting' ? 'list' : 'check-circle'}"></i>
+                        </div>
+                        <p>Tidak ada kendaraan ${type === 'current' ? 'yang sedang diproses' : type === 'waiting' ? 'antrian menunggu' : 'yang sudah selesai'}</p>
+                    </div>
+                `;
+            } else {
+                // Show items
+                section.innerHTML = items.map((item, index) => `
+                    <div class="queue-item">
+                        <div class="queue-number">${index + 1}</div>
+                        <div class="queue-info">
+                            <div class="customer-name">${item.nama_pelanggan || 'Guest'}</div>
+                            <div class="service-type">${item.jenis_layanan || 'Cuci Standar'}</div>
+                            <div class="queue-time">${formatTime(item.created_at || new Date())}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        // Format time
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            
+            if (diffMins < 1) {
+                return 'Baru saja';
+            } else if (diffMins < 60) {
+                return `${diffMins} menit yang lalu`;
+            } else {
+                const diffHours = Math.floor(diffMins / 60);
+                return `${diffHours} jam yang lalu`;
+            }
+        }
+        
+        // Update last update time
+        function updateLastUpdate() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('lastUpdate').textContent = timeString;
+        }
+        
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            if (socket.connected) {
+                console.log('Auto-refresh triggered');
+                loadInitialQueueData();
+            }
+        }, 30000);
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Queue display page loaded');
+            updateLastUpdate();
+        });
+    </script>
+</body>
+</html>

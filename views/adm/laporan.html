@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Nolimit MotoWash & Caffe | Laporan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../assets/plugins/fontawesome-free/css/all.min.css">
+  <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+  <link rel="stylesheet" href="../assets/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
+  <link rel="stylesheet" href="../assets/plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
+  <link rel="stylesheet" href="../assets/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="../assets/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+  <link rel="stylesheet" href="../assets/plugins/daterangepicker/daterangepicker.css">
+  <link rel="stylesheet" href="../assets/plugins/summernote/summernote-bs4.css">
+  <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.datatables.net/2.0.1/css/dataTables.dataTables.css" />
+  <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css" />
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css" />
+  <link rel="stylesheet" href="../assets/css/admin-style.css">
+  <style>
+    .report-card {
+      transition: transform 0.2s;
+    }
+    .report-card:hover {
+      transform: translateY(-5px);
+    }
+    .stats-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .stats-card.success {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    .stats-card.warning {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    .stats-card.info {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    /* DataTables Styling */
+    .dataTables_wrapper {
+      padding: 20px 0;
+    }
+    
+    .dataTables_length, .dataTables_filter {
+      margin-bottom: 15px;
+    }
+    
+    .dataTables_info {
+      margin-top: 20px;
+      text-align: left;
+      color: #6c757d;
+      font-size: 0.9rem;
+    }
+    
+    .dataTables_info strong {
+      color: #495057;
+      font-weight: 600;
+    }
+    
+    .dataTables_paginate {
+      margin-top: 20px;
+    }
+    
+    .dataTables_paginate {
+      text-align: center;
+      margin-top: 30px;
+      padding: 20px 0;
+    }
+    
+    /* Override default DataTables pagination styling */
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+      padding: 0 !important;
+      margin: 0 3px !important;
+      border: none !important;
+      background: none !important;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+      background: none !important;
+      border: none !important;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+      background: none !important;
+      border: none !important;
+    }
+    
+    .dataTables_paginate .pagination {
+      justify-content: center;
+      margin: 0;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 0;
+    }
+    
+    .dataTables_paginate .page-item {
+      margin: 0 5px;
+    }
+    
+    /* Ensure proper spacing between pagination elements */
+    .dataTables_wrapper .dataTables_paginate {
+      margin-top: 30px !important;
+      padding: 20px !important;
+    }
+    
+    .dataTables_wrapper .dataTables_info {
+      margin-top: 20px !important;
+      margin-bottom: 20px !important;
+    }
+    
+    .dataTables_paginate .page-item .page-link {
+      margin: 0 8px;
+      border-radius: 10px;
+      font-weight: 600;
+      min-width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #e9ecef;
+      background: white;
+      color: #495057;
+      transition: all 0.3s ease;
+      position: relative;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .dataTables_paginate .page-item .page-link:hover {
+      background: #007bff;
+      color: white;
+      border-color: #007bff;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(0, 123, 255, 0.3);
+    }
+    
+    .dataTables_paginate .page-item.active .page-link {
+      background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+      border-color: #007bff;
+      color: white;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+    }
+    
+    .dataTables_paginate .page-item.disabled .page-link {
+      background: #f8f9fa;
+      color: #adb5bd;
+      border-color: #e9ecef;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    
+    .dataTables_paginate .page-item:first-child .page-link,
+    .dataTables_paginate .page-item:last-child .page-link {
+      min-width: 70px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+      color: white;
+      border-color: #28a745;
+    }
+    
+    .dataTables_paginate .page-item:first-child .page-link:hover,
+    .dataTables_paginate .page-item:last-child .page-link:hover {
+      background: linear-gradient(135deg, #218838 0%, #1ea085 100%);
+      border-color: #218838;
+    }
+    
+    /* Pagination Info Styling */
+    .dataTables_info {
+      background: #f8f9fa;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: 1px solid #e9ecef;
+      font-weight: 600;
+      color: #495057;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    
+    .dataTables_info strong {
+      color: #007bff;
+      font-size: 1.1em;
+    }
+    
+    /* Enhanced Pagination Container */
+    .dataTables_paginate {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border: 1px solid #e9ecef;
+    }
+    
+    /* Page Number Indicators */
+    .dataTables_paginate .page-item .page-link[data-page] {
+      position: relative;
+    }
+    
+    .dataTables_paginate .page-item .page-link[data-page]:after {
+      content: attr(data-page);
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #dc3545;
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 0.7em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+    
+
+    
+    .dataTables_processing {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      font-weight: 600;
+      color: #495057;
+    }
+    
+    .table-responsive {
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      background: white;
+      overflow: hidden;
+    }
+    
+    .table {
+      margin-bottom: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    
+    .table th {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-top: none;
+      border-bottom: 3px solid #dee2e6;
+      font-weight: 700;
+      color: #495057;
+      padding: 15px 12px;
+      text-align: center;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .table th:first-child {
+      text-align: center;
+      width: 60px;
+    }
+    
+    .table td {
+      vertical-align: middle;
+      padding: 12px 10px;
+      border-top: 1px solid #f1f3f4;
+      font-size: 0.9rem;
+    }
+    
+    .table tbody tr {
+      transition: all 0.2s ease;
+    }
+    
+    .table tbody tr:hover {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      transform: scale(1.01);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .table tbody tr:nth-child(even) {
+      background-color: #fafbfc;
+    }
+    
+    .table tbody tr:nth-child(even):hover {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    }
+    
+    .btn-sm {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.875rem;
+    }
+    
+    /* DataTables Length Menu */
+    .dataTables_length {
+      margin-bottom: 20px;
+    }
+    
+    .dataTables_length select {
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin: 0 8px;
+      font-size: 0.9rem;
+      background-color: white;
+      transition: all 0.3s ease;
+    }
+    
+    .dataTables_length select:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+      outline: none;
+    }
+    
+    .dataTables_length label {
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 0;
+    }
+    
+    /* DataTables Search */
+    .dataTables_filter {
+      margin-bottom: 20px;
+      text-align: right;
+    }
+    
+    .dataTables_filter input {
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      padding: 8px 15px;
+      margin-left: 10px;
+      font-size: 0.9rem;
+      min-width: 200px;
+      transition: all 0.3s ease;
+    }
+    
+    .dataTables_filter input:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+      outline: none;
+    }
+    
+    .dataTables_filter label {
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 0;
+    }
+    
+    /* Filter Section Styling */
+    .filter-section {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border: 1px solid #e9ecef;
+    }
+    
+    .filter-section .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .filter-section label {
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .filter-section .form-control {
+      border-radius: 8px;
+      border: 2px solid #e9ecef;
+      padding: 10px 15px;
+      transition: all 0.3s ease;
+    }
+    
+    .filter-section .form-control:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    
+    .filter-section .btn {
+      margin-right: 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .filter-section .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    /* Status Badge Styling */
+    .status-badge {
+      padding: 8px 16px;
+      border-radius: 25px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: inline-block;
+      text-align: center;
+      min-width: 90px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      transition: all 0.3s ease;
+      letter-spacing: 0.5px;
+    }
+    
+    .status-badge:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .status-antrian { 
+      background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); 
+      color: #856404; 
+      border: 2px solid #fdcb6e; 
+    }
+    .status-selesai { 
+      background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); 
+      color: #155724; 
+      border: 2px solid #00b894; 
+    }
+    .status-diambil { 
+      background: linear-gradient(135deg, #cce5ff 0%, #b3d7ff 100%); 
+      color: #004085; 
+      border: 2px solid #74b9ff; 
+    }
+    .status-settlement { 
+      background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%); 
+      color: #0c5460; 
+      border: 2px solid #00cec9; 
+    }
+        .status-pending {
+      background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+      color: #721c24;
+      border: 2px solid #e84393;
+    }
+    
+    /* Filter Tab Content */
+    .filter-tab-content {
+      transition: all 0.3s ease;
+      display: block;
+    }
+    
+    .filter-tab-content.hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- Navbar -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <!-- Left navbar links -->
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+    </ul>
+    <!-- Right navbar links -->
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item">
+        <span class="nav-link">Admin Panel</span>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="main-sidebar sidebar-dark-primarys elevation-4">
+    <a href="/" class="brand-link d-flex align-items-center">
+      <img src="/assets/foto/logo-nolimit.jpg" alt="Logo" class="brand-image">
+      <span class="brand-text font-weight-light">MotoWash & Caffe</span>
+    </a>
+
+    <div class="sidebar">
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" role="menu" data-accordion="false">
+          <li class="nav-item">
+            <a href="/admin/dashboard" class="nav-link">
+              <i class="nav-icon fas fa-home"></i><p>Dashboard</p>
+            </a>
+          </li>
+          <li class="nav-item"><a href="/admin/manage-pesan" class="nav-link"><i class="nav-icon fas fa-tv"></i><p>Pesan Layar</p></a></li>
+          <!-- <li class="nav-item"><a href="/admin/antrian-cuci" class="nav-link"><i class="nav-icon fas fa-list"></i><p>Antrian Cuci</p></a></li>
+          <li class="nav-item"><a href="/admin/pesanan" class="nav-link"><i class="nav-icon fas fa-coffee"></i><p>Pesanan Kafe</p></a></li> -->
+          <li class="nav-item"><a href="/admin/manage-harga-cuci" class="nav-link"><i class="nav-icon fas fa-tag"></i><p>Harga Cuci</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-menu" class="nav-link"><i class="nav-icon fas fa-utensils"></i><p>Menu Kafe</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-pelanggan" class="nav-link"><i class="nav-icon fas fa-users"></i><p>Pelanggan</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-kasir" class="nav-link"><i class="nav-icon fas fa-user-tie"></i><p>Manage Kasir</p></a></li>
+          <li class="nav-item"><a href="/admin/laporan" class="nav-link active"><i class="nav-icon fas fa-chart-bar"></i><p>Laporan</p></a></li>
+          <li class="nav-item"><a href="/admin/ganti-password-admin" class="nav-link"><i class="nav-icon fas fa-lock"></i><p>Ganti Password</p></a></li>
+          <li class="nav-item"><a href="/admin/logout" class="nav-link"><i class="nav-icon fas fa-sign-out-alt"></i><p>Sign Out</p></a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <section class="content">
+      <div class="container-fluid">
+        <!-- Page Header -->
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1 class="m-0">Laporan</h1>
+          </div>
+          <div class="col-sm-6">
+            <!-- <ol class="breadcrumb float-sm-right">
+              <li class="breadcrumb-item"><a href="/admin/dashboard">Dashboard</a></li>
+              <li class="breadcrumb-item active">Laporan</li>
+            </ol> -->
+          </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row">
+          <div class="col-lg-3 col-6">
+            <div class="small-box stats-card">
+              <div class="inner">
+                <h3 id="totalPendapatan">Rp 0</h3>
+                <p>Total Pendapatan Bulan Ini</p>
+              </div>
+              <div class="icon">
+                <i class="fas fa-money-bill-wave"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-6">
+            <div class="small-box stats-card success">
+              <div class="inner">
+                <h3 id="totalCuci">0</h3>
+                <p>Total Cuci Kendaraan Bulan Ini</p>
+              </div>
+              <div class="icon">
+                <i class="fas fa-motorcycle"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-6">
+            <div class="small-box stats-card warning">
+              <div class="inner">
+                <h3 id="totalPesanan">0</h3>
+                <p>Total Pesanan Makanan Bulan Ini</p>
+              </div>
+              <div class="icon">
+                <i class="fas fa-utensils"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3 col-6">
+            <div class="small-box stats-card info">
+              <div class="inner">
+                <h3 id="totalPelanggan">0</h3>
+                <p>Total Pelanggan Bulan Ini</p>
+              </div>
+              <div class="icon">
+                <i class="fas fa-users"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="row">
+          <div class="col-12">
+            <div class="card filter-section">
+              <div class="card-header">
+                <h3 class="card-title">Filter Laporan</h3>
+                <small class="text">&nbsp;&nbsp;(Filter akan berubah sesuai tab yang aktif)</small>
+              </div>
+              <div class="card-body">
+                <!-- Filter untuk Cuci Kendaraan -->
+                <div id="filterCuci" class="filter-tab-content">
+                  <div class="row">
+                    <div class="col-md-3">
+                      <div class="form-group">
+                        <label>Periode</label>
+                        <select id="periodeCuci" class="form-control">
+                          <option value="hari">Hari Ini</option>
+                          <option value="minggu">Minggu Ini</option>
+                          <option value="bulan" selected>Bulan Ini</option>
+                          <option value="tahun">Tahun Ini</option>
+                          <option value="custom">Periode Custom</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="form-group">
+                        <label>Status</label>
+                        <select id="filterStatusCuci" class="form-control">
+                          <option value="semua">Semua Status</option>
+                          <option value="antrian">Antrian</option>
+                          <option value="selesai">Selesai</option>
+                          <option value="diambil">Diambil</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="form-group">
+                        <label>&nbsp;</label>
+                        <div>
+                          <button type="button" id="btnFilterCuci" class="btn btn-primary btn-block">
+                            <i class="fas fa-filter"></i> Filter Cuci
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Custom Date Range for Cuci -->
+                  <div id="customDateRangeCuci" class="row" style="display: none;">
+                    <div class="col-md-4">
+                      <div class="form-group">
+                        <label>Tanggal Mulai</label>
+                        <input type="date" id="tanggalMulaiCuci" class="form-control">
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="form-group">
+                        <label>Tanggal Akhir</label>
+                        <input type="date" id="tanggalAkhirCuci" class="form-control">
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="form-group">
+                        <label>&nbsp;</label>
+                        <div>
+                          <button type="button" id="btnApplyCustomCuci" class="btn btn-success btn-block">
+                            <i class="fas fa-calendar-check"></i> Terapkan
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Filter untuk Pesanan Makanan -->
+                <div id="filterMakanan" class="filter-tab-content hidden">
+                  <div class="row">
+                    <div class="col-md-3">
+                      <div class="form-group">
+                        <label>Periode</label>
+                        <select id="periodeMakanan" class="form-control">
+                          <option value="hari">Hari Ini</option>
+                          <option value="minggu">Minggu Ini</option>
+                          <option value="bulan" selected>Bulan Ini</option>
+                          <option value="tahun">Tahun Ini</option>
+                          <option value="custom">Periode Custom</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="form-group">
+                        <label>Status</label>
+                        <select id="filterStatusMakanan" class="form-control">
+                          <option value="semua">Semua Status</option>
+                          <option value="settlement">Settlement</option>
+                          <option value="pending">Pending</option>
+                          <option value="cancel">Cancel</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="form-group">
+                        <label>&nbsp;</label>
+                        <div>
+                          <button type="button" id="btnFilterMakanan" class="btn btn-warning btn-block">
+                            <i class="fas fa-filter"></i> Filter Makanan
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Custom Date Range for Makanan -->
+                  <div id="customDateRangeMakanan" class="row" style="display: none;">
+                    <div class="col-md-4">
+                      <div class="form-group">
+                        <label>Tanggal Mulai</label>
+                        <input type="date" id="tanggalMulaiMakanan" class="form-control">
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="form-group">
+                        <label>Tanggal Akhir</label>
+                        <input type="date" id="tanggalAkhirMakanan" class="form-control">
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="form-group">
+                        <label>&nbsp;</label>
+                        <div>
+                          <button type="button" id="btnApplyCustomMakanan" class="btn btn-success btn-block">
+                            <i class="fas fa-calendar-check"></i> Terapkan
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-12">
+                    <button type="button" id="btnReset" class="btn btn-secondary">
+                      <i class="fas fa-undo"></i> Reset
+                    </button>
+                    <button type="button" id="btnExport" class="btn btn-success">
+                      <i class="fas fa-download"></i> Export Excel
+                    </button>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report Tabs -->
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs">
+                  <li class="nav-item">
+                    <a class="nav-link active" id="tab-cuci" data-toggle="tab" href="#content-cuci">Laporan Cuci Kendaraan</a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" id="tab-makanan" data-toggle="tab" href="#content-makanan">Laporan Pesanan Makanan</a>
+                  </li>
+
+                </ul>
+              </div>
+              <div class="card-body">
+                <div class="tab-content">
+                  <!-- Tab Cuci Kendaraan -->
+                  <div class="tab-pane fade show active" id="content-cuci">
+                    <div class="table-responsive">
+                      <table id="tableCuci" class="table table-bordered table-striped">
+                        <thead>
+                          <tr>
+                            <th>No</th>
+                            <th>Tanggal</th>
+                            <th>Pelanggan</th>
+                            <th>Layanan</th>
+                            <th>Harga</th>
+                            <th>Status</th>
+                            <!-- <th>Kasir</th> -->
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <!-- Data akan diisi otomatis -->
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <!-- Tab Pesanan Makanan -->
+                  <div class="tab-pane fade" id="content-makanan">
+                    <div class="table-responsive">
+                      <table id="tableMakanan" class="table table-bordered table-striped">
+                        <thead>
+                          <tr>
+                            <th>No</th>
+                            <th>Tanggal</th>
+                            <th>Pelanggan</th>
+                            <th>Menu</th>
+                            <th>Jumlah</th>
+                            <th>Harga Satuan</th>
+                            <th>Total Harga</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <!-- Data akan diisi otomatis -->
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="main-footer">
+    <strong>Copyright &copy; by Nolimit MotoWash & Caffe</strong>
+    All rights reserved.
+  </footer>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Bootstrap -->
+<script src="../assets/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- AdminLTE -->
+<script src="../assets/dist/js/adminlte.js"></script>
+<!-- DataTables -->
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+
+<script>
+$(document).ready(function() {
+  // Inisialisasi variabel global
+  let currentFilter = {
+    jenis: 'cuci', // Default ke cuci
+    periode: 'bulan',
+    status: 'semua'
+  };
+
+  // Inisialisasi DataTables dengan data real dari database
+  const tableCuci = $('#tableCuci').DataTable({
+    dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
+         '<"row"<"col-sm-12"tr>>' +
+         '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+    buttons: ['copy', 'csv', 'excel', 'pdf', 'print'],
+    processing: true,
+    serverSide: false,
+    pageLength: 10,
+    lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Semua"]],
+    ajax: {
+      url: '/api-adm/laporan-cuci',
+      data: function(d) {
+        const data = { 
+          ...d, 
+          periode: $('#periodeCuci').val(),
+          status: $('#filterStatusCuci').val()
+        };
+        
+        // Add custom date range if periode is custom
+        if (data.periode === 'custom') {
+          data.tanggalMulai = $('#tanggalMulaiCuci').val();
+          data.tanggalAkhir = $('#tanggalAkhirCuci').val();
+        }
+        
+        return data;
+      },
+      dataSrc: function(json) {
+        // Pastikan data yang dikembalikan adalah array
+        if (Array.isArray(json)) {
+          return json;
+        } else if (json && Array.isArray(json.data)) {
+          return json.data;
+        } else {
+          console.error('Data tidak valid:', json);
+          return [];
+        }
+      },
+      error: function(xhr, error, thrown) {
+        console.error('DataTables error cuci:', error);
+        console.error('XHR:', xhr);
+        console.error('Thrown:', thrown);
+        // Tampilkan pesan error yang user-friendly
+        $('#tableCuci tbody').html('<tr><td colspan="7" class="text-center text-danger">Gagal memuat data. Silakan refresh halaman.</td></tr>');
+      }
+    },
+    columns: [
+      { data: null, render: function(data, type, row, meta) { 
+        return meta.row + 1 + (meta.settings._iDisplayStart || 0); 
+      }, width: '5%' },
+      { data: 'tanggal', width: '15%' },
+      { data: 'nama_pelanggan', width: '20%' },
+      { data: 'nama_layanan', width: '20%' },
+      { data: 'harga', render: function(data) { return 'Rp ' + data.toLocaleString(); }, width: '15%' },
+      { data: 'status', render: function(data) { 
+        return `<span class="status-badge status-${data.toLowerCase()}">${data}</span>`; 
+      }, width: '15%' },
+      // { data: 'nama_kasir', width: '10%' }
+    ],
+    order: [[1, 'desc']],
+    language: {
+      processing: "Memuat data...",
+      emptyTable: "Tidak ada data yang tersedia",
+      zeroRecords: "Tidak ada data yang cocok dengan pencarian",
+      lengthMenu: "Tampilkan _MENU_ data per halaman",
+      info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+      infoEmpty: "Menampilkan 0 sampai 0 dari 0 data",
+      infoFiltered: "(difilter dari _MAX_ total data)",
+      search: "Cari:",
+      paginate: {
+        first: "Pertama",
+        previous: "Sebelumnya",
+        next: "Selanjutnya",
+        last: "Terakhir"
+      }
+    },
+    responsive: true,
+    autoWidth: false
+  });
+
+  const tableMakanan = $('#tableMakanan').DataTable({
+    dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
+         '<"row"<"col-sm-12"tr>>' +
+         '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+    buttons: ['copy', 'csv', 'excel', 'pdf', 'print'],
+    processing: true,
+    serverSide: false,
+    pageLength: 10,
+    lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Semua"]],
+    ajax: {
+      url: '/api-adm/laporan-makanan',
+      data: function(d) {
+        const data = { 
+          ...d, 
+          periode: $('#periodeMakanan').val(),
+          status: $('#filterStatusMakanan').val()
+        };
+        
+        // Add custom date range if periode is custom
+        if (data.periode === 'custom') {
+          data.tanggalMulai = $('#tanggalMulaiMakanan').val();
+          data.tanggalAkhir = $('#tanggalAkhirMakanan').val();
+        }
+        
+        return data;
+      },
+      dataSrc: function(json) {
+        // Pastikan data yang dikembalikan adalah array
+        if (Array.isArray(json)) {
+          return json;
+        } else if (json && Array.isArray(json.data)) {
+          return json.data;
+        } else {
+          console.error('Data tidak valid:', json);
+          return [];
+        }
+      },
+      error: function(xhr, error, thrown) {
+        console.error('DataTables error makanan:', error);
+        console.error('XHR:', xhr);
+        console.error('Thrown:', thrown);
+        // Tampilkan pesan error yang user-friendly
+        $('#tableMakanan tbody').html('<tr><td colspan="8" class="text-center text-danger">Gagal memuat data. Silakan refresh halaman.</td></tr>');
+      }
+    },
+    columns: [
+      { data: null, render: function(data, type, row, meta) { 
+        return meta.row + 1 + (meta.settings._iDisplayStart || 0); 
+      }, width: '5%' },
+      { data: 'tanggal', width: '15%' },
+      { data: 'nama_pelanggan', width: '20%' },
+      { data: 'nama_menu', width: '25%' },
+      { data: 'jumlah', width: '10%' },
+      { data: 'harga_satuan', render: function(data) { return 'Rp ' + data.toLocaleString(); }, width: '15%' },
+      { data: 'total_harga', render: function(data) { return 'Rp ' + data.toLocaleString(); }, width: '15%' },
+      { data: 'status', render: function(data) { 
+        return `<span class="status-badge status-${data.toLowerCase()}">${data}</span>`; 
+      }, width: '15%' }
+    ],
+    order: [[1, 'desc']],
+    language: {
+      processing: "Memuat data...",
+      emptyTable: "Tidak ada data yang tersedia",
+      zeroRecords: "Tidak ada data yang cocok dengan pencarian",
+      lengthMenu: "Tampilkan _MENU_ data per halaman",
+      info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+      infoEmpty: "Menampilkan 0 sampai 0 dari 0 data",
+      infoFiltered: "(difilter dari _MAX_ total data)",
+      search: "Cari:",
+      paginate: {
+        first: "Pertama",
+        previous: "Sebelumnya",
+        next: "Selanjutnya",
+        last: "Terakhir"
+      }
+    },
+    responsive: true,
+    autoWidth: false
+  });
+
+
+
+  // Event handlers untuk filter cuci
+  $('#periodeCuci').change(function() {
+    const periode = $(this).val();
+    currentFilter.periode = periode;
+    
+    // Show/hide custom date range
+    if (periode === 'custom') {
+      $('#customDateRangeCuci').show();
+    } else {
+      $('#customDateRangeCuci').hide();
+      setDateRange(periode);
+    }
+  });
+
+  $('#filterStatusCuci').change(function() {
+    currentFilter.status = $(this).val();
+  });
+
+  $('#btnFilterCuci').click(function() {
+    currentFilter.jenis = 'cuci';
+    currentFilter.periode = $('#periodeCuci').val();
+    currentFilter.status = $('#filterStatusCuci').val();
+    
+    setDateRange(currentFilter.periode);
+    refreshAllTables();
+    updateStatistics();
+  });
+
+  // Event handlers untuk filter makanan
+  $('#periodeMakanan').change(function() {
+    const periode = $(this).val();
+    currentFilter.periode = periode;
+    
+    // Show/hide custom date range
+    if (periode === 'custom') {
+      $('#customDateRangeMakanan').show();
+    } else {
+      $('#customDateRangeMakanan').hide();
+      setDateRange(periode);
+    }
+  });
+
+  $('#filterStatusMakanan').change(function() {
+    currentFilter.status = $(this).val();
+  });
+
+  $('#btnFilterMakanan').click(function() {
+    currentFilter.jenis = 'makanan';
+    currentFilter.periode = $('#periodeMakanan').val();
+    currentFilter.status = $('#filterStatusMakanan').val();
+    
+    setDateRange(currentFilter.periode);
+    refreshAllTables();
+    updateStatistics();
+  });
+
+  // Custom date range apply buttons
+  $('#btnApplyCustomCuci').click(function() {
+    const tanggalMulai = $('#tanggalMulaiCuci').val();
+    const tanggalAkhir = $('#tanggalAkhirCuci').val();
+    
+    if (!tanggalMulai || !tanggalAkhir) {
+      alert('Silakan pilih tanggal mulai dan tanggal akhir');
+      return;
+    }
+    
+    if (new Date(tanggalMulai) > new Date(tanggalAkhir)) {
+      alert('Tanggal mulai tidak boleh lebih besar dari tanggal akhir');
+      return;
+    }
+    
+    currentFilter.jenis = 'cuci';
+    currentFilter.periode = 'custom';
+    currentFilter.tanggalMulai = tanggalMulai;
+    currentFilter.tanggalAkhir = tanggalAkhir;
+    currentFilter.status = $('#filterStatusCuci').val();
+    
+    refreshAllTables();
+    updateStatistics();
+  });
+
+  $('#btnApplyCustomMakanan').click(function() {
+    const tanggalMulai = $('#tanggalMulaiMakanan').val();
+    const tanggalAkhir = $('#tanggalAkhirMakanan').val();
+    
+    if (!tanggalMulai || !tanggalAkhir) {
+      alert('Silakan pilih tanggal mulai dan tanggal akhir');
+      return;
+    }
+    
+    if (new Date(tanggalMulai) > new Date(tanggalAkhir)) {
+      alert('Tanggal mulai tidak boleh lebih besar dari tanggal akhir');
+      return;
+    }
+    
+    currentFilter.jenis = 'makanan';
+    currentFilter.periode = 'custom';
+    currentFilter.tanggalMulai = tanggalMulai;
+    currentFilter.tanggalAkhir = tanggalAkhir;
+    currentFilter.status = $('#filterStatusMakanan').val();
+    
+    refreshAllTables();
+    updateStatistics();
+  });
+
+  $('#btnReset').click(function() {
+    currentFilter = {
+      jenis: 'cuci',
+      periode: 'bulan',
+      status: 'semua'
+    };
+    
+    $('#periodeCuci').val('bulan');
+    $('#filterStatusCuci').val('semua');
+    $('#periodeMakanan').val('bulan');
+    $('#filterStatusMakanan').val('semua');
+    
+    // Reset custom date range fields
+    $('#tanggalMulaiCuci').val('');
+    $('#tanggalAkhirCuci').val('');
+    $('#tanggalMulaiMakanan').val('');
+    $('#tanggalAkhirMakanan').val('');
+    
+    // Hide custom date range sections
+    $('#customDateRangeCuci').hide();
+    $('#customDateRangeMakanan').hide();
+    
+    setDateRange('bulan');
+    refreshAllTables();
+    updateStatistics();
+  });
+
+  $('#btnExport').click(function() {
+    const activeTab = $('.nav-tabs .nav-link.active').attr('id');
+    let table;
+    
+    switch(activeTab) {
+      case 'tab-cuci':
+        table = tableCuci;
+        break;
+      case 'tab-makanan':
+        table = tableMakanan;
+        break;
+    }
+    
+    if (table) {
+      table.button('.buttons-excel').trigger();
+    }
+  });
+
+
+
+
+
+  // Tab change handler
+  $('.nav-tabs .nav-link').click(function() {
+    console.log('Tab clicked:', $(this).attr('id'));
+    
+    const target = $(this).attr('href');
+    $('.tab-content .tab-pane').removeClass('show active');
+    $(target).addClass('show active');
+    
+    // Show/hide filter yang sesuai
+    const tabId = $(this).attr('id');
+    console.log('Tab ID:', tabId);
+    
+    if (tabId === 'tab-cuci') {
+      console.log('Showing filter cuci');
+      $('#filterCuci').removeClass('hidden');
+      $('#filterMakanan').addClass('hidden');
+      currentFilter.jenis = 'cuci';
+    } else if (tabId === 'tab-makanan') {
+      console.log('Showing filter makanan');
+      $('#filterCuci').addClass('hidden');
+      $('#filterMakanan').removeClass('hidden');
+      currentFilter.jenis = 'makanan';
+    }
+    
+    console.log('Current filter:', currentFilter);
+  });
+
+  // Helper functions
+  function setDateRange(periode) {
+    const today = new Date();
+    let startDate, endDate;
+    
+    switch(periode) {
+      case 'hari':
+        startDate = endDate = today;
+        break;
+      case 'minggu':
+        startDate = new Date(today.setDate(today.getDate() - today.getDay()));
+        endDate = new Date(today.setDate(today.getDate() - today.getDay() + 6));
+        break;
+      case 'bulan':
+        startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+        endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+        break;
+      case 'tahun':
+        startDate = new Date(today.getFullYear(), 0, 1);
+        endDate = new Date(today.getFullYear(), 11, 31);
+        break;
+    }
+    
+    if (startDate && endDate) {
+      // Simpan tanggal dalam format yang bisa digunakan untuk filter
+      currentFilter.startDate = startDate;
+      currentFilter.endDate = endDate;
+    }
+  }
+
+  function refreshAllTables() {
+    // Reload table sesuai jenis yang aktif
+    if (currentFilter.jenis === 'cuci') {
+      tableCuci.ajax.reload();
+    } else if (currentFilter.jenis === 'makanan') {
+      tableMakanan.ajax.reload();
+    }
+  }
+
+  function updateStatistics() {
+    // Selalu ambil statistik bulan ini untuk card
+    const bulanIni = {
+      periode: 'bulan'
+    };
+    
+    $.ajax({
+      url: '/api-adm/statistik-laporan',
+      method: 'GET',
+      data: bulanIni,
+      success: function(response) {
+        $('#totalPendapatan').text('Rp ' + response.totalPendapatan.toLocaleString());
+        $('#totalCuci').text(response.totalCuci);
+        $('#totalPesanan').text(response.totalPesanan);
+        $('#totalPelanggan').text(response.totalPelanggan);
+      },
+      error: function(xhr, status, error) {
+        console.error('Error fetching statistics:', error);
+      }
+    });
+  }
+
+  // Initialize
+  setDateRange('bulan');
+  updateStatistics();
+  
+  // Set filter cuci sebagai default aktif
+  console.log('Initializing filters...');
+  console.log('Filter cuci element:', $('#filterCuci').length);
+  console.log('Filter makanan element:', $('#filterMakanan').length);
+  
+  // Debug: cek apakah element ada
+  if ($('#filterCuci').length === 0) {
+    console.error('Filter cuci element tidak ditemukan!');
+  }
+  if ($('#filterMakanan').length === 0) {
+    console.error('Filter makanan element tidak ditemukan!');
+  }
+  
+  $('#filterCuci').removeClass('hidden');
+  $('#filterMakanan').addClass('hidden');
+  
+  console.log('Filters initialized');
+  console.log('Filter cuci visible:', !$('#filterCuci').hasClass('hidden'));
+  console.log('Filter makanan visible:', !$('#filterMakanan').hasClass('hidden'));
+});
+</script>
+
+</body>
+</html>

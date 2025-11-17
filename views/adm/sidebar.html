@@ -1,0 +1,99 @@
+<!-- Standardized Sidebar for Admin Pages -->
+<aside class="main-sidebar sidebar-dark-primarys elevation-4">
+  <a href="/" class="brand-link d-flex align-items-center">
+    <img src="/assets/foto/logo-nolimit.jpg" alt="Logo" class="brand-image">
+    <span class="brand-text font-weight-light">MotoWash & Caffe</span>
+  </a>
+
+  <div class="sidebar" style="padding: 0; margin: 0;">
+    <nav style="padding: 0; margin: 0;">
+      <ul class="nav nav-pills nav-sidebar flex-column" role="menu" data-accordion="false" style="padding: 0; margin: 0;">
+        <li class="nav-item">
+          <a href="/admin/dashboard" class="nav-link" id="nav-dashboard">
+            <i class="nav-icon fas fa-home"></i><p>Dashboard</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/manage-pesan" class="nav-link" id="nav-manage-pesan">
+            <i class="nav-icon fas fa-tv"></i><p>Pesan Layar</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/antrian-cuci" class="nav-link" id="nav-antrian-cuci">
+            <i class="nav-icon fas fa-list"></i><p>Antrian Cuci</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/pesanan" class="nav-link" id="nav-pesanan">
+            <i class="nav-icon fas fa-coffee"></i><p>Pesanan Kafe</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/manage-harga-cuci" class="nav-link" id="nav-manage-harga-cuci">
+            <i class="nav-icon fas fa-tag"></i><p>Harga Cuci</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/manage-menu" class="nav-link" id="nav-manage-menu">
+            <i class="nav-icon fas fa-utensils"></i><p>Menu Kafe</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/manage-pelanggan" class="nav-link" id="nav-manage-pelanggan">
+            <i class="nav-icon fas fa-users"></i><p>Pelanggan</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/manage-kasir" class="nav-link" id="nav-manage-kasir">
+            <i class="nav-icon fas fa-user-tie"></i><p>Manage Kasir</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/ganti-password-admin" class="nav-link" id="nav-ganti-password-admin">
+            <i class="nav-icon fas fa-lock"></i><p>Ganti Password</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/logout" class="nav-link" id="nav-logout">
+            <i class="nav-icon fas fa-sign-out-alt"></i><p>Sign Out</p>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</aside>
+
+<script>
+// Function to set active navigation based on current page
+function setActiveNavigation() {
+  const currentPath = window.location.pathname;
+  const navItems = document.querySelectorAll('.nav-link');
+  
+  // Remove all active classes first
+  navItems.forEach(item => item.classList.remove('active'));
+  
+  // Set active class based on current path
+  if (currentPath.includes('/admin/dashboard')) {
+    document.getElementById('nav-dashboard').classList.add('active');
+  } else if (currentPath.includes('/admin/manage-pesan')) {
+    document.getElementById('nav-manage-pesan').classList.add('active');
+  } else if (currentPath.includes('/admin/antrian-cuci')) {
+    document.getElementById('nav-antrian-cuci').classList.add('active');
+  } else if (currentPath.includes('/admin/pesanan')) {
+    document.getElementById('nav-pesanan').classList.add('active');
+  } else if (currentPath.includes('/admin/manage-harga-cuci')) {
+    document.getElementById('nav-manage-harga-cuci').classList.add('active');
+  } else if (currentPath.includes('/admin/manage-menu')) {
+    document.getElementById('nav-manage-menu').classList.add('active');
+  } else if (currentPath.includes('/admin/manage-pelanggan')) {
+    document.getElementById('nav-manage-pelanggan').classList.add('active');
+  } else if (currentPath.includes('/admin/manage-kasir')) {
+    document.getElementById('nav-manage-kasir').classList.add('active');
+  } else if (currentPath.includes('/admin/ganti-password-admin')) {
+    document.getElementById('nav-ganti-password-admin').classList.add('active');
+  }
+}
+
+// Set active navigation when page loads
+document.addEventListener('DOMContentLoaded', setActiveNavigation);
+</script>

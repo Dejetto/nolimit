@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Manage Antrian Cuci - Nolimit TA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a1a1a;
+            --secondary-color: #2d2d2d;
+            --success-color: #1a1a1a;
+            --warning-color: #606060;
+            --danger-color: #4a4a4a;
+            --info-color: #606060;
+            --light-color: #f8f9fa;
+            --dark-color: #1a1a1a;
+            --app-bg: #e5e5e5;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #7f8c8d;
+            --border-color: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--app-bg);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Mobile App Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 1rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .app-header .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .app-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-icon {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-icon:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-top: 80px;
+            padding: 1rem;
+            min-height: calc(100vh - 80px);
+        }
+        
+        /* Queue Statistics */
+        .queue-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        /* Status Tabs */
+        .status-tabs {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 0.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* ===== PERBAIKAN RESPONSIVE UNTUK TABLET DAN MOBILE ===== */
+        
+        /* Responsive untuk tablet (maksimal lebar 768px) */
+        @media (max-width: 768px) {
+            .app-header {
+                padding: 0.75rem;
+            }
+            .app-title {
+                font-size: 1.2rem;
+            }
+            .main-container {
+                padding: 0.75rem;
+                margin-top: 60px;
+            }
+            .section-card {
+                padding: 1rem;
+                margin-bottom: 1rem;
+            }
+            .section-title {
+                font-size: 1.1rem;
+            }
+            .status-tabs {
+                flex-wrap: wrap;
+            }
+            .status-tab {
+                flex: 1 1 calc(50% - 0.5rem);
+                min-width: 0;
+                font-size: 0.8rem;
+                padding: 0.5rem;
+            }
+            .queue-item {
+                padding: 0.75rem;
+            }
+            .queue-info h6 {
+                font-size: 1rem;
+            }
+            .queue-info p {
+                font-size: 0.85rem;
+            }
+            .btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+            .status-badge {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Responsive untuk mobile (maksimal lebar 480px) */
+        @media (max-width: 480px) {
+            .app-header {
+                padding: 0.5rem;
+            }
+            .app-title {
+                font-size: 1rem;
+            }
+            .main-container {
+                padding: 0.5rem;
+                margin-top: 55px;
+            }
+            .section-card {
+                padding: 0.75rem;
+            }
+            .section-title {
+                font-size: 1rem;
+            }
+            .status-tab {
+                flex: 1 1 100%;
+                font-size: 0.75rem;
+                padding: 0.4rem;
+            }
+            .queue-item {
+                padding: 0.5rem;
+            }
+            .queue-info h6 {
+                font-size: 0.9rem;
+            }
+            .queue-info p {
+                font-size: 0.8rem;
+            }
+            .btn {
+                padding: 0.5rem 0.8rem;
+                font-size: 0.85rem;
+            }
+            .status-badge {
+                padding: 0.3rem 0.6rem;
+                font-size: 0.75rem;
+            }
+            .queue-actions {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            .queue-actions .btn {
+                width: 100%;
+            }
+        }
+        
+        .status-tab {
+            flex: 1;
+            padding: 0.75rem;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.9rem;
+            position: relative;
+        }
+        
+        .status-tab.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .status-tab:not(.active) {
+            color: var(--text-secondary);
+        }
+        
+        .status-tab:not(.active):hover {
+            background: var(--light-color);
+            color: var(--text-primary);
+        }
+        
+        .status-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .status-badge.diambil {
+            background: var(--dark-color);
+        }
+        
+        /* Queue Cards */
+        .queue-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid var(--border-color);
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .queue-card.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .queue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .queue-description {
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .queue-number {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .queue-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        
+        .status-antrian {
+            background: var(--warning-color);
+            color: var(--dark-color);
+        }
+        
+        .status-diproses {
+            background: var(--info-color);
+            color: white;
+        }
+        
+        .status-selesai {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .status-diambil {
+            background: var(--dark-color);
+            color: white;
+        }
+        
+        .status-badge.diambil {
+            background: var(--dark-color);
+        }
+        
+        .queue-info {
+            margin-bottom: 1rem;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .info-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .info-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        .queue-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-action {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-proses {
+            background: var(--info-color);
+            color: white;
+        }
+        
+        .btn-proses:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+        
+        .btn-selesai {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .btn-selesai:hover {
+            background: #1e7e34;
+            transform: translateY(-2px);
+        }
+        
+        .btn-diambil {
+            background: var(--dark-color);
+            color: white;
+        }
+        
+        .btn-diambil:hover {
+            background: #23272b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-cancel {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-cancel:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        .btn-payment {
+            background: var(--warning-color) !important;
+            color: var(--dark-color) !important;
+            font-weight: 600;
+            border: 2px solid #ff9800;
+            animation: pulse-payment 2s infinite;
+        }
+        
+        .btn-payment:hover {
+            background: #ff9800 !important;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.4);
+        }
+        
+        @keyframes pulse-payment {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(255, 193, 7, 0);
+            }
+        }
+        
+        .payment-pending-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffd93d 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            animation: blink-warning 1.5s infinite;
+        }
+        
+        @keyframes blink-warning {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .btn-panggil {
+            background: var(--warning-color);
+            color: var(--dark-color);
+        }
+        
+        .btn-panggil:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .text-muted {
+            color: var(--text-secondary);
+        }
+        
+        mark {
+            background-color: #ffeb3b !important;
+            color: #000 !important;
+            padding: 0.1rem 0.2rem !important;
+            border-radius: 0.2rem !important;
+            font-weight: bold !important;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .empty-state h5 {
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+        
+
+        
+        /* Search Input */
+        .search-container {
+            margin-bottom: 1rem;
+        }
+        
+        .search-container .form-control {
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            background: var(--card-bg);
+            transition: all 0.3s ease;
+        }
+        
+        .search-container .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            outline: none;
+        }
+        
+        .search-container .form-control::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+        
+        .search-container .input-group {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .search-container .btn-outline-secondary {
+            border: none;
+            background: var(--light-color);
+            color: var(--text-secondary);
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .search-container .btn-outline-secondary:hover {
+            background: var(--danger-color);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* Alert System */
+        .alert-container {
+            position: fixed;
+            top: 90px;
+            left: 1rem;
+            right: 1rem;
+            z-index: 1001;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        /* Loading States */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 0.5rem;
+            }
+            
+            .queue-card {
+                padding: 1rem;
+            }
+            
+            .queue-actions {
+                flex-direction: column;
+            }
+            
+            .queue-stats {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+            
+            .stat-item {
+                padding: 0.75rem;
+            }
+            
+            .stat-number {
+                font-size: 1.2rem;
+            }
+            
+            .search-container .form-control {
+                padding: 0.6rem 0.8rem;
+                font-size: 0.8rem;
+            }
+            
+            .search-container .btn-outline-secondary {
+                padding: 0.6rem 0.8rem;
+                font-size: 0.8rem;
+            }
+            
+
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile App Header -->
+    <div class="app-header">
+        <div class="header-content">
+            <h1 class="app-title">
+                <i class="fas fa-list-ol me-2"></i>
+                Manage Antrian
+            </h1>
+            <div class="header-actions">
+                <button class="btn-icon" onclick="goToTransaksi()" title="Transaksi">
+                    <i class="fas fa-cash-register"></i>
+                </button>
+                <!-- <button class="btn-icon" onclick="goToPesananLunas()" title="Pesanan Lunas">
+                    <i class="fas fa-receipt"></i>
+                </button> -->
+                <button class="btn-icon" onclick="goToResetPassword()" title="Reset Password Pelanggan">
+                    <i class="fas fa-key"></i>
+                </button>
+                <button class="btn-icon" onclick="refreshData()" title="Refresh">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <button class="btn-icon" onclick="logout()" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Container -->
+    <div class="alert-container" id="alert-container"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Queue Statistics -->
+        <div class="queue-stats">
+            <div class="stat-item">
+                <div class="stat-number" id="total-queue">0</div>
+                <div class="stat-label">Total Hari Ini</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="avg-time">0</div>
+                <div class="stat-label">Rata-rata Waktu</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="completion-rate">0%</div>
+                <div class="stat-label">Tingkat Penyelesaian</div>
+            </div>
+        </div>
+
+        <!-- Status Tabs -->
+        <div class="status-tabs">
+            <div class="status-tab active" onclick="switchTab('antrian')">
+                Antrian
+                <span class="status-badge" id="antrian-count">0</span>
+            </div>
+            <div class="status-tab" onclick="switchTab('diproses')">
+                Diproses
+                <span class="status-badge" id="diproses-count">0</span>
+            </div>
+            <div class="status-tab" onclick="switchTab('selesai')">
+                Selesai
+                <span class="status-badge" id="selesai-count">0</span>
+            </div>
+            <div class="status-tab" onclick="switchTab('diambil')">
+                Diambil
+                <span class="status-badge" id="diambil-count">0</span>
+            </div>
+        </div>
+
+        <!-- Search Input -->
+        <div class="search-container mb-3">
+            <div class="input-group">
+                <input type="text" class="form-control" id="searchInput" placeholder="Cari nama pelanggan, plat nomor, atau merek mobil..." oninput="handleSearchInput()">
+                <button class="btn btn-outline-secondary" type="button" onclick="clearSearch()" id="clearSearchBtn" style="display: none;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Queue List -->
+        <div id="queueList">
+            <div class="empty-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <h5>Memuat data...</h5>
+                <p>Sedang mengambil data antrian hari ini</p>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let currentTab = 'antrian';
+        let queueData = {
+            antrian: [],
+            diproses: [],
+            selesai: [],
+            diambil: []
+        };
+        let previousQueueData = {
+            antrian: [],
+            diproses: [],
+            selesai: [],
+            diambil: []
+        };
+        let speechSynthesis = window.speechSynthesis;
+        let searchTerm = '';
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadQueueData();
+            
+            // Auto refresh every 30 seconds
+            setInterval(loadQueueData, 30000);
+            
+            // Initialize speech synthesis voices
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = function() {
+                    console.log('Voices loaded:', speechSynthesis.getVoices().length);
+                };
+            }
+            
+            // Add keyboard shortcut for search
+            document.getElementById('searchInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    clearSearch();
+                }
+            });
+        });
+
+        // Switch between status tabs
+        function switchTab(status) {
+            currentTab = status;
+            
+            // Update active tab
+            document.querySelectorAll('.status-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Render queue list
+            renderQueueList();
+        }
+
+        // Load queue data from API
+        async function loadQueueData() {
+            try {
+                const response = await fetch('/api-kasir/antrian-hari-ini');
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Check for new antrian
+                    const newAntrian = data.antrian.filter(newQueue => 
+                        !previousQueueData.antrian.some(oldQueue => oldQueue.id_antrian === newQueue.id_antrian)
+                    );
+                    
+                    if (newAntrian.length > 0 && previousQueueData.antrian.length > 0) {
+                        showAlert(`Ada ${newAntrian.length} antrian baru!`, 'info');
+                    }
+                    
+                    previousQueueData = JSON.parse(JSON.stringify(queueData));
+                    queueData = data;
+                    updateStatusCounts();
+                    renderQueueList();
+                } else {
+                    console.error('Failed to load queue data:', response.status);
+                    showAlert('Gagal memuat data antrian', 'danger');
+                }
+            } catch (error) {
+                console.error('Error loading queue:', error);
+                showAlert('Terjadi kesalahan saat memuat data', 'danger');
+            }
+        }
+
+        // Update status counts
+        function updateStatusCounts() {
+            document.getElementById('antrian-count').textContent = queueData.antrian.length;
+            document.getElementById('diproses-count').textContent = queueData.diproses.length;
+            document.getElementById('selesai-count').textContent = queueData.selesai.length;
+            document.getElementById('diambil-count').textContent = queueData.diambil.length;
+            
+            // Update total in header
+            const total = queueData.antrian.length + queueData.diproses.length + queueData.selesai.length + queueData.diambil.length;
+            const headerTitle = document.querySelector('.app-title');
+            headerTitle.innerHTML = `<i class="fas fa-list-ol me-2"></i>Manage Antrian <span style="font-size: 0.8rem; opacity: 0.8;">(${total})</span>`;
+            
+            // Update statistics
+            updateQueueStatistics();
+        }
+        
+        // Update queue statistics
+        function updateQueueStatistics() {
+            const total = queueData.antrian.length + queueData.diproses.length + queueData.selesai.length + queueData.diambil.length;
+            const completed = queueData.selesai.length + queueData.diambil.length;
+            const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+            
+            // Calculate average time (simplified - assuming 20 minutes per car)
+            const avgTime = total > 0 ? Math.round((total * 20) / 60) : 0;
+            
+            document.getElementById('total-queue').textContent = total;
+            document.getElementById('avg-time').textContent = `${avgTime} jam`;
+            document.getElementById('completion-rate').textContent = `${completionRate}%`;
+        }
+
+        // Handle search input
+        function handleSearchInput() {
+            searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+            
+            // Show/hide clear button
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (searchTerm) {
+                clearBtn.style.display = 'block';
+            } else {
+                clearBtn.style.display = 'none';
+            }
+            
+            renderQueueList();
+            
+            // Update search results count
+            updateSearchResultsCount();
+        }
+
+        // Clear search
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            searchTerm = '';
+            document.getElementById('clearSearchBtn').style.display = 'none';
+            renderQueueList();
+            
+            // Clear any search-related alerts
+            const alertContainer = document.getElementById('alert-container');
+            const alerts = alertContainer.querySelectorAll('.alert-info');
+            alerts.forEach(alert => {
+                if (alert.textContent.includes('hasil pencarian')) {
+                    alert.remove();
+                }
+            });
+        }
+
+        // Highlight search term in text
+        function highlightSearchTerm(text, searchTerm) {
+            if (!searchTerm || !text) return text;
+            
+            const regex = new RegExp(`(${searchTerm})`, 'gi');
+            return text.replace(regex, '<mark style="background-color: #ffeb3b; padding: 0.1rem 0.2rem; border-radius: 0.2rem;">$1</mark>');
+        }
+
+        // Update search results count
+        function updateSearchResultsCount() {
+            if (!searchTerm) return;
+            
+            const currentQueueData = queueData[currentTab] || [];
+            const filteredData = currentQueueData.filter(item =>
+                (item.nama_pelanggan && item.nama_pelanggan.toLowerCase().includes(searchTerm)) ||
+                (item.plat_nomor && item.plat_nomor.toLowerCase().includes(searchTerm)) ||
+                (item.merek_mobil && item.merek_mobil.toLowerCase().includes(searchTerm))
+            );
+            
+            if (filteredData.length > 0) {
+                // Clear previous search alerts
+                const alertContainer = document.getElementById('alert-container');
+                const alerts = alertContainer.querySelectorAll('.alert-info');
+                alerts.forEach(alert => {
+                    if (alert.textContent.includes('hasil pencarian')) {
+                        alert.remove();
+                    }
+                });
+                
+                showAlert(`Ditemukan ${filteredData.length} hasil pencarian`, 'info');
+            }
+        }
+
+        // Render queue list based on current tab
+        function renderQueueList() {
+            const queueList = document.getElementById('queueList');
+            let currentQueueData = queueData[currentTab] || [];
+            
+            // Filter by search term
+            if (searchTerm) {
+                currentQueueData = currentQueueData.filter(item =>
+                    (item.nama_pelanggan && item.nama_pelanggan.toLowerCase().includes(searchTerm)) ||
+                    (item.plat_nomor && item.plat_nomor.toLowerCase().includes(searchTerm)) ||
+                    (item.merek_mobil && item.merek_mobil.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            if (currentQueueData.length === 0) {
+                const totalAll = queueData.antrian.length + queueData.diproses.length + queueData.selesai.length;
+                
+                if (totalAll === 0) {
+                    queueList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-clipboard-list"></i>
+                            <h5>Belum ada antrian hari ini</h5>
+                            <p>Belum ada pelanggan yang mendaftar untuk cuci kendaraan hari ini</p>
+                        </div>
+                    `;
+                } else if (searchTerm) {
+                    queueList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-search"></i>
+                            <h5>Tidak ada hasil pencarian</h5>
+                            <p>Tidak ada antrian yang cocok dengan pencarian "${searchTerm}"</p>
+                        </div>
+                    `;
+                } else {
+                    queueList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-clipboard-list"></i>
+                            <h5>Tidak ada antrian</h5>
+                            <p>Tidak ada antrian dengan status "${getStatusDisplayName(currentTab)}"</p>
+                        </div>
+                    `;
+                }
+                return;
+            }
+            
+            queueList.innerHTML = currentQueueData.map((queue, index) => {
+                return `
+                    <div class="queue-card show" style="animation-delay: ${index * 0.1}s">
+                        <div class="queue-header">
+                            <div class="queue-number">#${queue.no_antrian}</div>
+                            <div class="queue-status status-${currentTab}">${getStatusDisplayName(currentTab)}</div>
+                        </div>
+                        <div class="queue-description">
+                            <small class="text-muted">${getStatusDescription(currentTab, queue.no_antrian)}</small>
+                        </div>
+                        
+                        <div class="queue-info">
+                            <div class="info-row">
+                                <span class="info-label">Nama Pelanggan:</span>
+                                <span class="info-value">${highlightSearchTerm(queue.nama_pelanggan, searchTerm)}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Plat Nomor:</span>
+                                <span class="info-value">${highlightSearchTerm(queue.plat_nomor, searchTerm)}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Merek Mobil:</span>
+                                <span class="info-value">${highlightSearchTerm(queue.merek_mobil, searchTerm)}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Waktu:</span>
+                                <span class="info-value">${formatDateTime(queue.tgl_waktu)}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Durasi:</span>
+                                <span class="info-value">${getTimeElapsed(queue.tgl_waktu)}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Status Pembayaran:</span>
+                                <span class="info-value">
+                                    ${getPaymentStatusDisplay(queue.payment_status, queue.payment_timing)}
+                                </span>
+                            </div>
+                            ${queue.payment_status === 'pending' ? `
+                            <div class="info-row">
+                                <span class="info-label">Total Bayar:</span>
+                                <span class="info-value text-warning fw-bold">Rp ${queue.gross_amount?.toLocaleString('id-ID') || '0'}</span>
+                            </div>
+                            ${currentTab === 'selesai' ? `
+                            <div class="payment-pending-badge">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <strong>BELUM DIBAYAR</strong> - Konfirmasi pembayaran terlebih dahulu!
+                            </div>
+                            ` : ''}
+                            ` : ''}
+                        </div>
+                        
+                        <div class="queue-actions">
+                            ${getActionButtons(queue)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Get status display name
+        function getStatusDisplayName(status) {
+            const statusMap = {
+                'antrian': 'Antrian',
+                'diproses': 'Diproses',
+                'selesai': 'Selesai',
+                'diambil': 'Diambil'
+            };
+            return statusMap[status] || status;
+        }
+
+        // Get status description
+        function getStatusDescription(status, queueNumber = null) {
+            if (status === 'antrian' && queueNumber) {
+                const estimatedMinutes = queueNumber * 20; // 20 menit per antrian
+                const hours = Math.floor(estimatedMinutes / 60);
+                const minutes = estimatedMinutes % 60;
+                
+                if (hours > 0) {
+                    return `Menunggu untuk diproses (estimasi ${hours} jam ${minutes} menit)`;
+                } else {
+                    return `Menunggu untuk diproses (estimasi ${minutes} menit)`;
+                }
+            }
+            
+            const descriptions = {
+                'antrian': 'Menunggu untuk diproses',
+                'diproses': 'Sedang dalam proses cuci (estimasi 15-20 menit)',
+                'selesai': 'Sudah selesai dicuci',
+                'diambil': 'Mobil sudah diambil pelanggan'
+            };
+            return descriptions[status] || '';
+        }
+        
+        // Get payment status display
+        function getPaymentStatusDisplay(paymentStatus, paymentTiming) {
+            if (paymentStatus === 'settlement') {
+                return '<span class="badge bg-success">Lunas</span>';
+            } else if (paymentStatus === 'pending') {
+                if (paymentTiming === 'later') {
+                    return '<span class="badge bg-warning">Belum Dibayar</span>';
+                } else {
+                    return '<span class="badge bg-info">Menunggu Pembayaran</span>';
+                }
+            } else {
+                return '<span class="badge bg-secondary">' + paymentStatus + '</span>';
+            }
+        }
+
+        // Get action buttons based on current status
+        function getActionButtons(queue) {
+            switch (currentTab) {
+                case 'antrian':
+                    return `
+                        <button class="btn-action btn-proses" onclick="updateStatus(${queue.id_antrian}, 'diproses')" id="btn-proses-${queue.id_antrian}">
+                            <i class="fas fa-play"></i>
+                            <span>Proses</span>
+                        </button>
+                        <button class="btn-action btn-cancel" onclick="cancelQueue(${queue.id_antrian})" id="btn-cancel-${queue.id_antrian}">
+                            <i class="fas fa-times"></i>
+                            <span>Cancel</span>
+                        </button>
+                    `;
+                case 'diproses':
+                    return `
+                        <button class="btn-action btn-selesai" onclick="updateStatus(${queue.id_antrian}, 'selesai')" id="btn-selesai-${queue.id_antrian}">
+                            <i class="fas fa-check"></i>
+                            <span>Selesai</span>
+                        </button>
+                        <button class="btn-action btn-panggil" onclick="previewAndCall('${queue.nama_pelanggan}', '${queue.plat_nomor}')">
+                            <i class="fas fa-volume-up"></i>
+                            <span>Panggil</span>
+                        </button>
+                    `;
+                case 'selesai':
+                    let selesaiButtons = `
+                        <button class="btn-action btn-panggil" onclick="previewAndCall('${queue.nama_pelanggan}', '${queue.plat_nomor}')">
+                            <i class="fas fa-volume-up"></i>
+                            <span>Panggil</span>
+                        </button>
+                    `;
+                    
+                    // Add payment confirmation button for pending payments at "Selesai" status
+                    if (queue.payment_status === 'pending' && queue.payment_timing === 'later') {
+                        selesaiButtons += `
+                            <button class="btn-action btn-payment" onclick="confirmPayment(${queue.id_antrian}, ${queue.id_pembayaran}, ${queue.gross_amount})" style="background: var(--warning-color); margin-bottom: 0.5rem;">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span>Konfirmasi Pembayaran</span>
+                            </button>
+                        `;
+                        
+                        // Don't show "Diambil" button until payment is confirmed
+                        selesaiButtons += `
+                            <div class="text-center text-muted mt-2">
+                                <i class="fas fa-info-circle"></i>
+                                <small>Tombol "Diambil" akan muncul setelah pembayaran dikonfirmasi</small>
+                            </div>
+                        `;
+                    } else {
+                        // Show "Diambil" button for immediate payments or confirmed payments
+                        selesaiButtons += `
+                            <button class="btn-action btn-diambil" onclick="updateStatus(${queue.id_antrian}, 'diambil')" id="btn-diambil-${queue.id_antrian}">
+                                <i class="fas fa-check-double"></i>
+                                <span>Diambil</span>
+                            </button>
+                        `;
+                    }
+                    
+                    return selesaiButtons;
+                case 'diambil':
+                    return `
+                        <div class="text-center text-muted">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Mobil sudah diambil</span>
+                        </div>
+                    `;
+                default:
+                    return '';
+            }
+        }
+
+        // Update queue status
+        async function updateStatus(idAntrian, newStatus) {
+            const statusNames = {
+                'diproses': 'diproses',
+                'selesai': 'selesai',
+                'diambil': 'diambil'
+            };
+            
+
+            
+            const confirmMessage = newStatus === 'selesai' 
+                ? `Apakah Anda yakin ingin menandai antrian ini sebagai selesai? Pelanggan akan dipanggil otomatis.`
+                : newStatus === 'diambil'
+                    ? `Apakah Anda yakin mobil sudah diambil oleh pelanggan?`
+                    : `Apakah Anda yakin ingin mengubah status antrian ini menjadi ${statusNames[newStatus]}?`;
+            
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+            
+            // Show loading state
+            const buttonId = newStatus === 'diproses' ? `btn-proses-${idAntrian}` : newStatus === 'selesai' ? `btn-selesai-${idAntrian}` : `btn-diambil-${idAntrian}`;
+            const button = document.getElementById(buttonId);
+            if (button) {
+                const originalContent = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Memproses...</span>';
+                button.disabled = true;
+                
+                // Restore button after operation
+                setTimeout(() => {
+                    button.innerHTML = originalContent;
+                    button.disabled = false;
+                }, 3000);
+            }
+            
+            try {
+                const response = await fetch('/api-kasir/update-status-antrian', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id_antrian: idAntrian,
+                        status: newStatus
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const queue = findQueueById(idAntrian);
+                    
+                    if (newStatus === 'diproses') {
+                        showAlert(`Antrian #${queue.no_antrian} mulai diproses!`, 'info');
+                    } else if (newStatus === 'selesai') {
+                        showAlert(`Status berhasil diubah ke ${getStatusDisplayName(newStatus)}`, 'success');
+                        
+                        // If status changed to selesai, call customer automatically
+                        if (queue) {
+                            setTimeout(() => {
+                                callCustomer(queue.nama_pelanggan, queue.plat_nomor);
+                            }, 1000);
+                            
+                            // Show completion notification
+                            showAlert(`Antrian #${queue.no_antrian} selesai! Pelanggan ${queue.nama_pelanggan} dipanggil.`, 'success');
+                        }
+                    } else if (newStatus === 'diambil') {
+                        showAlert(`Status antrian #${queue.no_antrian} diubah menjadi DIAMBIL.`, 'success');
+                    } else {
+                        showAlert(`Status berhasil diubah ke ${getStatusDisplayName(newStatus)}`, 'success');
+                    }
+                    
+                    loadQueueData(); // Refresh data
+                } else {
+                    showAlert(data.error || 'Gagal mengubah status', 'danger');
+                }
+            } catch (error) {
+                console.error('Error updating status:', error);
+                showAlert('Terjadi kesalahan saat mengubah status', 'danger');
+            }
+        }
+
+        // Find queue by ID
+        function findQueueById(idAntrian) {
+            for (const status in queueData) {
+                const queue = queueData[status].find(q => q.id_antrian === idAntrian);
+                if (queue) return queue;
+            }
+            return null;
+        }
+        
+        // Cancel queue
+        async function cancelQueue(idAntrian) {
+            if (!confirm('Apakah Anda yakin ingin membatalkan antrian ini?')) {
+                return;
+            }
+            
+            // Show loading state
+            const button = document.getElementById(`btn-cancel-${idAntrian}`);
+            if (button) {
+                const originalContent = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Membatalkan...</span>';
+                button.disabled = true;
+                
+                // Restore button after operation
+                setTimeout(() => {
+                    button.innerHTML = originalContent;
+                    button.disabled = false;
+                }, 3000);
+            }
+            
+            try {
+                const response = await fetch('/api-kasir/cancel-antrian', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        id_antrian: idAntrian
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('Antrian berhasil dibatalkan dan dihapus dari sistem', 'success');
+                    loadQueueData(); // Refresh data
+                } else {
+                    showAlert(data.error || 'Gagal membatalkan antrian', 'danger');
+                }
+            } catch (error) {
+                console.error('Error canceling queue:', error);
+                showAlert('Terjadi kesalahan saat membatalkan antrian', 'danger');
+            }
+        }
+        
+        // Confirm payment for pending payments
+        async function confirmPayment(idAntrian, idPembayaran, amount) {
+            const confirmMessage = `Konfirmasi pembayaran untuk antrian #${idAntrian}?\n\nTotal: Rp ${amount?.toLocaleString('id-ID') || '0'}\n\nStatus akan berubah menjadi "Lunas" dan tombol "Diambil" akan muncul`;
+            
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api-kasir/confirm-payment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ 
+                        id_pembayaran: idPembayaran,
+                        id_antrian: idAntrian
+                    })
+                });
+                
+                if (response.ok) {
+                    showAlert('Pembayaran berhasil dikonfirmasi! Status berubah menjadi lunas. Tombol "Diambil" sekarang tersedia.', 'success');
+                    loadQueueData(); // Refresh the list to show "Diambil" button
+                } else {
+                    const data = await response.json();
+                    showAlert(data.error || 'Gagal mengkonfirmasi pembayaran', 'danger');
+                }
+            } catch (error) {
+                console.error('Error confirming payment:', error);
+                showAlert('Terjadi kesalahan saat mengkonfirmasi pembayaran', 'danger');
+            }
+        }
+
+
+        // Format plat nomor with natural speech pattern
+        function formatPlatForNaturalSpeech(platNomor) {
+            // Hilangkan spasi dan kapitalisasi
+            const clean = platNomor.replace(/\s+/g, '').toUpperCase();
+
+            // Ambil prefix huruf depan
+            const prefix = clean.match(/^[A-Z]+/);
+            // Ambil angka tengah
+            const numbers = clean.match(/[0-9]+/);
+            // Ambil suffix huruf belakang
+            const suffix = clean.match(/[A-Z]+$/);
+
+            let result = [];
+            if (prefix) result.push(prefix[0].split('').join(' ')); // Huruf depan satu-satu
+            if (numbers) result.push(numbers[0].split('').join(' ')); // Angka satu-satu
+            if (suffix && (!prefix || suffix[0] !== prefix[0])) result.push(suffix[0].split('').join(' ')); // Huruf belakang satu-satu
+
+            return result.join(' ');
+        }
+
+        // Call customer with text-to-speech
+        function callCustomer(namaPelanggan, platNomor) {
+            const formattedPlat = formatPlatForNaturalSpeech(platNomor);
+            const message = `Panggilan untuk ${namaPelanggan}, plat nomor ${formattedPlat}. Mobil Anda sudah selesai dicuci. Silakan datang ke kasir untuk mengambil kunci mobil Anda.`;
+            
+            // Stop any ongoing speech
+            speechSynthesis.cancel();
+            
+            // Create speech synthesis utterance
+            const utterance = new SpeechSynthesisUtterance(message);
+            utterance.lang = 'id-ID';
+            utterance.rate = 0.85; // Lebih natural, tidak terlalu lambat
+            utterance.pitch = 1.1;
+            utterance.volume = 1;
+            
+            // Try to get Indonesian voice if available
+            const voices = speechSynthesis.getVoices();
+            const indonesianVoice = voices.find(voice => 
+                voice.lang.includes('id') || voice.lang.includes('ID')
+            );
+            
+            if (indonesianVoice) {
+                utterance.voice = indonesianVoice;
+            }
+            
+            // Speak the message
+            speechSynthesis.speak(utterance);
+            
+            showAlert('Memanggil pelanggan...', 'info');
+            
+            // Add event listeners for speech events
+            utterance.onend = function() {
+                showAlert(`Panggilan untuk ${namaPelanggan} selesai`, 'success');
+            };
+            
+            utterance.onerror = function(event) {
+                console.error('Speech synthesis error:', event);
+                showAlert('Gagal melakukan panggilan suara', 'danger');
+            };
+            
+            // Add event listener for speech start
+            utterance.onstart = function() {
+                console.log('Speech started for:', namaPelanggan);
+                console.log('Plat format:', formattedPlat);
+            };
+            
+            // Show notification
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('Panggilan Pelanggan', {
+                    body: message,
+                    icon: '/favicon.ico'
+                });
+            }
+            
+            // Log the call
+            console.log(`Calling customer: ${namaPelanggan} (${platNomor})`);
+            console.log(`Formatted plat: ${formattedPlat}`);
+            console.log(`Speech pattern: ${formattedPlat.replace(/\.\.\./g, ' [PAUSE] ')}`);
+        }
+
+        // Preview and call function
+        function previewAndCall(namaPelanggan, platNomor) {
+            callCustomer(namaPelanggan, platNomor);
+        }
+
+
+
+        // Find queue by ID
+        function findQueueById(idAntrian) {
+            for (const status in queueData) {
+                const queue = queueData[status].find(q => q.id_antrian === idAntrian);
+                if (queue) return queue;
+            }
+            return null;
+        }
+
+        // Format date time
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Calculate time elapsed
+        function getTimeElapsed(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMins / 60);
+            
+            if (diffHours > 0) {
+                return `${diffHours} jam ${diffMins % 60} menit yang lalu`;
+            } else {
+                return `${diffMins} menit yang lalu`;
+            }
+        }
+
+        // Go to transaksi page
+        function goToTransaksi() {
+            window.location.href = '/kasir/transaksi';
+        }
+
+        // Go to pesanan lunas page
+        function goToPesananLunas() {
+            window.location.href = '/kasir/pesanan-lunas';
+        }
+
+        // Go to reset password page
+        function goToResetPassword() {
+            window.location.href = '/kasir/reset-password';
+        }
+
+        // Refresh data
+        function refreshData() {
+            loadQueueData();
+            showAlert('Data berhasil diperbarui', 'success');
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            const alertId = 'alert-' + Date.now();
+            
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" id="${alertId}" role="alert">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : type === 'danger' ? 'times-circle' : 'info-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Auto dismiss after 5 seconds
+            setTimeout(() => {
+                const alert = document.getElementById(alertId);
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        // Logout function
+        function logout() {
+            fetch('/api-kasir/logout', {
+                method: 'POST',
+                credentials: 'include'
+            }).then(() => {
+                window.location.href = '/kasir';
+            }).catch(error => {
+                console.error('Logout error:', error);
+                window.location.href = '/kasir';
+            });
+        }
+
+        // Request notification permission on page load
+        if ('Notification' in window) {
+            Notification.requestPermission();
+        }
+    </script>
+</body>
+</html> 

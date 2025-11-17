@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model admin {
+  id_admin Int    @id @default(autoincrement())
+  email    String @unique
+  password String
+  nama     String
+}
+
+model antrian_cuci {
+  id_antrian    Int        @id @default(autoincrement())
+  no_antrian    Int
+  id_pembayaran Int
+  plat_nomor    String
+  merek_mobil   String
+  status        String
+  tgl_waktu     DateTime
+  pembayaran    pembayaran @relation(fields: [id_pembayaran], references: [id_pembayaran])
+
+  @@index([id_pembayaran], map: "antrian_cuci_id_pembayaran_fkey")
+}
+
+model harga_cuci {
+  id_harga     Int    @id @default(autoincrement())
+  nama_layanan String
+  harga        Int
+}
+
+model kasir {
+  id_kasir Int    @id @default(autoincrement())
+  email    String @unique
+  password String
+  nama     String
+}
+
+model menu_kafe {
+  id_menu      Int            @id @default(autoincrement())
+  nama_menu    String
+  harga_menu   String
+  foto_menu    String
+  pesanan_kafe pesanan_kafe[]
+}
+
+model pelanggan {
+  id_pelanggan Int          @id @default(autoincrement())
+  email        String       @unique
+  password     String
+  nama         String
+  pembayaran   pembayaran[]
+}
+
+model pembayaran {
+  id_pembayaran      Int            @id @default(autoincrement())
+  id_pelanggan       Int
+  metode_pembayaran  String
+  gross_amount       Int
+  payment_type       String
+  transaction_status String
+  transaction_time   DateTime
+  antrian_cuci       antrian_cuci[]
+  pelanggan          pelanggan      @relation(fields: [id_pelanggan], references: [id_pelanggan])
+  pesanan_kafe       pesanan_kafe[]
+
+  @@index([id_pelanggan], map: "pembayaran_id_pelanggan_fkey")
+}
+
+model pesan_layar {
+  id_pesan Int    @id @default(autoincrement())
+  pesan    String
+}
+
+model pesanan_kafe {
+  id_pesanan    Int        @id @default(autoincrement())
+  id_menu       Int
+  id_pembayaran Int
+  jumlah        Int
+  menu_kafe     menu_kafe  @relation(fields: [id_menu], references: [id_menu])
+  pembayaran    pembayaran @relation(fields: [id_pembayaran], references: [id_pembayaran])
+
+  @@index([id_menu], map: "pesanan_kafe_id_menu_fkey")
+  @@index([id_pembayaran], map: "pesanan_kafe_id_pembayaran_fkey")
+}

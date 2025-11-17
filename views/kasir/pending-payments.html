@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pembayaran Pending - Nolimit TA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a1a1a;
+            --secondary-color: #2d2d2d;
+            --success-color: #1a1a1a;
+            --warning-color: #606060;
+            --danger-color: #4a4a4a;
+            --info-color: #606060;
+            --light-color: #f8f9fa;
+            --dark-color: #1a1a1a;
+            --app-bg: #e5e5e5;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #7f8c8d;
+            --border-color: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--app-bg);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Mobile App Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 1rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .app-header .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .app-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-icon {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-icon:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-top: 80px;
+            padding: 1rem;
+            min-height: calc(100vh - 80px);
+        }
+        
+        /* Payment Cards */
+        .payment-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid var(--border-color);
+            transition: all 0.4s ease;
+        }
+        
+        .payment-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+        
+        .payment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .payment-id {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .payment-status {
+            background: var(--warning-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .customer-info {
+            margin-bottom: 1rem;
+        }
+        
+        .customer-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .customer-email {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .payment-details {
+            margin-bottom: 1rem;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .detail-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .detail-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .total-amount {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .order-items {
+            margin-bottom: 1rem;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-name {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+        
+        .item-qty {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        .item-price {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .payment-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-settle {
+            background: linear-gradient(135deg, var(--success-color) 0%, #20c997 100%);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        
+        .btn-settle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-detail {
+            background: var(--light-color);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-detail:hover {
+            background: var(--border-color);
+            transform: translateY(-2px);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .empty-state h5 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+        
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Alert System */
+        .alert-container {
+            position: fixed;
+            top: 90px;
+            left: 1rem;
+            right: 1rem;
+            z-index: 1001;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 0.5rem;
+            }
+            
+            .payment-card {
+                padding: 1rem;
+            }
+            
+            .payment-actions {
+                flex-direction: column;
+            }
+            
+            /* ===== PERBAIKAN RESPONSIVE UNTUK TABLET DAN MOBILE ===== */
+            
+            /* Responsive untuk tablet (maksimal lebar 768px) */
+            .app-header {
+                padding: 0.75rem;
+            }
+            .app-title {
+                font-size: 1.2rem;
+            }
+            .main-container {
+                padding: 0.75rem;
+                margin-top: 60px;
+            }
+            .section-card {
+                padding: 1rem;
+                margin-bottom: 1rem;
+            }
+            .section-title {
+                font-size: 1.1rem;
+            }
+            .payment-card {
+                padding: 0.75rem;
+            }
+            .btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Responsive untuk mobile (maksimal lebar 480px) */
+        @media (max-width: 480px) {
+            .app-header {
+                padding: 0.5rem;
+            }
+            .app-title {
+                font-size: 1rem;
+            }
+            .main-container {
+                padding: 0.5rem;
+                margin-top: 55px;
+            }
+            .section-card {
+                padding: 0.75rem;
+            }
+            .section-title {
+                font-size: 1rem;
+            }
+            .payment-card {
+                padding: 0.5rem;
+            }
+            .btn {
+                padding: 0.5rem 0.8rem;
+                font-size: 0.85rem;
+            }
+            .payment-actions {
+                gap: 0.5rem;
+            }
+            .payment-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile App Header -->
+    <div class="app-header">
+        <div class="header-content">
+            <h1 class="app-title">
+                <i class="fas fa-clock me-2"></i>
+                Pembayaran Pending
+            </h1>
+            <div class="header-actions">
+                <button class="btn-icon" onclick="goToTransaksi()" title="Kembali ke Transaksi">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <button class="btn-icon" onclick="debugPayments()" title="Debug Payments">
+                    <i class="fas fa-bug"></i>
+                </button>
+                <button class="btn-icon" onclick="refreshPayments()" title="Refresh">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <button class="btn-icon" onclick="goToTransaksi()" title="Transaksi">
+                    <i class="fas fa-cash-register"></i>
+                </button>
+                <button class="btn-icon" onclick="goToResetPassword()" title="Reset Password Pelanggan">
+                    <i class="fas fa-key"></i>
+                </button>
+                <button class="btn-icon" onclick="logout()" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Container -->
+    <div class="alert-container" id="alert-container"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div id="loadingState" class="loading">
+            <div class="spinner"></div>
+            <p class="mt-3">Memuat pembayaran pending...</p>
+        </div>
+        
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <i class="fas fa-check-circle"></i>
+            <h5>Tidak ada pembayaran pending</h5>
+            <p>Semua pembayaran telah diselesaikan</p>
+        </div>
+        
+        <div id="paymentsList">
+            <!-- Payment cards will be loaded here -->
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let pendingPayments = [];
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, checking login status...');
+            checkLoginStatus();
+            loadPendingPayments();
+        });
+
+        // Check login status
+        async function checkLoginStatus() {
+            try {
+                const response = await fetch('/api-kasir/profile', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                
+                if (!response.ok) {
+                    console.log('Session expired, redirecting to login');
+                    window.location.href = '/kasir';
+                    return;
+                }
+                
+                const data = await response.json();
+                console.log('Login status OK:', data.email);
+                
+            } catch (error) {
+                console.error('Error checking login status:', error);
+                window.location.href = '/kasir';
+            }
+        }
+
+        // Load pending payments
+        async function loadPendingPayments() {
+            try {
+                console.log('Fetching pending payments from:', '/api-kasir/pending-payments');
+                
+                const response = await fetch('/api-kasir/pending-payments', {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Response error text:', errorText);
+                    
+                    let errorMessage = 'Failed to fetch pending payments';
+                    
+                    if (response.status === 401) {
+                        errorMessage = 'Sesi login telah berakhir. Silakan login ulang.';
+                        setTimeout(() => {
+                            window.location.href = '/kasir';
+                        }, 2000);
+                    } else if (response.status === 404) {
+                        errorMessage = 'Endpoint tidak ditemukan. Silakan refresh halaman.';
+                    } else if (response.status === 500) {
+                        errorMessage = 'Terjadi kesalahan pada server. Silakan coba lagi.';
+                    }
+                    
+                    throw new Error(errorMessage);
+                }
+                
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                pendingPayments = data.pending_payments || [];
+                
+                console.log('Loaded pending payments:', pendingPayments.length);
+                renderPayments();
+                
+            } catch (error) {
+                console.error('Error loading pending payments:', error);
+                console.error('Error stack:', error.stack);
+                
+                let errorMessage = 'Gagal memuat data pembayaran pending';
+                
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    errorMessage = 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
+                } else if (error.message) {
+                    errorMessage = error.message;
+                }
+                
+                showAlert(errorMessage, 'danger');
+                
+                // Show empty state if there's an error
+                const loadingState = document.getElementById('loadingState');
+                const emptyState = document.getElementById('emptyState');
+                
+                if (loadingState) loadingState.style.display = 'none';
+                if (emptyState) {
+                    emptyState.innerHTML = `
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h5>Gagal memuat data</h5>
+                        <p>${errorMessage}</p>
+                        <button class="btn btn-primary mt-3" onclick="loadPendingPayments()">
+                            <i class="fas fa-sync-alt me-2"></i>
+                            Coba Lagi
+                        </button>
+                    `;
+                    emptyState.style.display = 'block';
+                }
+            }
+        }
+
+        // Render payments
+        function renderPayments() {
+            const loadingState = document.getElementById('loadingState');
+            const emptyState = document.getElementById('emptyState');
+            const paymentsList = document.getElementById('paymentsList');
+            
+            // Hide loading
+            loadingState.style.display = 'none';
+            
+            if (pendingPayments.length === 0) {
+                emptyState.style.display = 'block';
+                paymentsList.innerHTML = '';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            const paymentsHTML = pendingPayments.map(payment => {
+                const customer = payment.pelanggan;
+                const antrian = payment.antrian_cuci;
+                const pesanan = payment.pesanan_kafe;
+                
+                let itemsHTML = '';
+                
+                // Add car wash items
+                if (antrian && antrian.length > 0) {
+                    antrian.forEach(item => {
+                        itemsHTML += `
+                            <div class="order-item">
+                                <div>
+                                    <div class="item-name">Cuci Kendaraan ${item.plat_nomor}</div>
+                                    <div class="item-qty">${item.merek_mobil}</div>
+                                </div>
+                                <div class="item-price">Rp 30.000</div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                // Add menu items
+                if (pesanan && pesanan.length > 0) {
+                    pesanan.forEach(item => {
+                        const menu = item.menu;
+                        if (menu && menu.harga_menu) {
+                            const subtotal = parseInt(menu.harga_menu) * item.jumlah;
+                            itemsHTML += `
+                                <div class="order-item">
+                                    <div>
+                                        <div class="item-name">${menu.nama_menu}</div>
+                                        <div class="item-qty">Qty: ${item.jumlah}</div>
+                                    </div>
+                                    <div class="item-price">Rp ${subtotal.toLocaleString('id-ID')}</div>
+                                </div>
+                            `;
+                        }
+                    });
+                }
+                
+                return `
+                    <div class="payment-card">
+                        <div class="payment-header">
+                            <div class="payment-id">#${payment.id_pembayaran}</div>
+                            <div class="payment-status">Pending</div>
+                        </div>
+                        
+                        <div class="customer-info">
+                            <div class="customer-name">${customer.nama}</div>
+                            <div class="customer-email">${customer.email}</div>
+                        </div>
+                        
+                        <div class="payment-details">
+                            <div class="detail-row">
+                                <span class="detail-label">Waktu Pesanan:</span>
+                                <span class="detail-value">${new Date(payment.transaction_time).toLocaleString('id-ID')}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Total Pembayaran:</span>
+                                <span class="detail-value total-amount">Rp ${payment.gross_amount.toLocaleString('id-ID')}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Status Pembayaran:</span>
+                                <span class="detail-value">
+                                    <span class="badge bg-warning">Bayar Nanti</span>
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="order-items">
+                            ${itemsHTML}
+                        </div>
+                        
+                        <div class="payment-actions">
+                            <button class="btn-settle" onclick="confirmPayment(${payment.id_pembayaran}, ${antrian?.[0]?.id_antrian || 'null'}, ${payment.gross_amount})">
+                                <i class="fas fa-money-bill-wave me-2"></i>
+                                Konfirmasi Pembayaran
+                            </button>
+                            <button class="btn-detail" onclick="showPaymentDetail(${payment.id_pembayaran})">
+                                <i class="fas fa-eye me-2"></i>
+                                Detail
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            paymentsList.innerHTML = paymentsHTML;
+        }
+
+        // Confirm payment for pending payments
+        async function confirmPayment(paymentId, antrianId, amount) {
+            const confirmMessage = `Konfirmasi pembayaran untuk pembayaran #${paymentId}?\n\nTotal: Rp ${amount?.toLocaleString('id-ID') || '0'}\n\nStatus akan berubah menjadi "Lunas"`;
+            
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+            
+            try {
+                console.log('Confirming payment:', paymentId);
+                
+                // Prepare request body, only include id_antrian if it's valid
+                const requestBody = { id_pembayaran: paymentId };
+                if (antrianId && antrianId !== null && antrianId !== 'null') {
+                    requestBody.id_antrian = antrianId;
+                }
+                
+                const response = await fetch('/api-kasir/confirm-payment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(requestBody)
+                });
+                
+                if (response.ok) {
+                    showAlert('Pembayaran berhasil dikonfirmasi! Status berubah menjadi lunas.', 'success');
+                    loadPendingPayments(); // Refresh the list
+                } else {
+                    const data = await response.json();
+                    showAlert(data.error || 'Gagal mengkonfirmasi pembayaran', 'danger');
+                }
+            } catch (error) {
+                console.error('Error confirming payment:', error);
+                showAlert('Terjadi kesalahan saat mengkonfirmasi pembayaran', 'danger');
+            }
+        }
+        
+        // Settle payment (legacy function - kept for compatibility)
+        async function settlePayment(paymentId) {
+            if (!confirm('Apakah Anda yakin ingin menyelesaikan pembayaran ini?')) {
+                return;
+            }
+            
+            try {
+                console.log('Settling payment:', paymentId);
+                
+                const response = await fetch('/api-kasir/update-payment-status', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        pembayaran_id: paymentId
+                    })
+                });
+                
+                console.log('Response status:', response.status);
+                
+                if (response.status === 401) {
+                    console.log('Session expired, redirecting to login');
+                    showAlert('Sesi login telah berakhir. Silakan login ulang.', 'warning');
+                    setTimeout(() => {
+                        window.location.href = '/kasir';
+                    }, 2000);
+                    return;
+                }
+                
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (response.ok) {
+                    showAlert('Pembayaran berhasil diselesaikan!', 'success');
+                    // Reload payments
+                    setTimeout(() => {
+                        loadPendingPayments();
+                    }, 1000);
+                } else {
+                    showAlert(data.error || 'Gagal menyelesaikan pembayaran', 'danger');
+                }
+            } catch (error) {
+                console.error('Error settling payment:', error);
+                showAlert('Terjadi kesalahan pada server', 'danger');
+            }
+        }
+
+        // Show payment detail
+        function showPaymentDetail(paymentId) {
+            const payment = pendingPayments.find(p => p.id_pembayaran === paymentId);
+            if (!payment) return;
+            
+            const customer = payment.pelanggan;
+            const antrian = payment.antrian_cuci;
+            const pesanan = payment.pesanan_kafe;
+            
+            let detailHTML = `
+                <div class="modal fade" id="paymentDetailModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Detail Pembayaran #${payment.id_pembayaran}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6>Informasi Pelanggan</h6>
+                                        <p><strong>Nama:</strong> ${customer.nama}</p>
+                                        <p><strong>Email:</strong> ${customer.email}</p>
+                                        <p><strong>Waktu Pesanan:</strong> ${new Date(payment.transaction_time).toLocaleString('id-ID')}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6>Informasi Pembayaran</h6>
+                                        <p><strong>Status:</strong> <span class="badge bg-warning">Pending</span></p>
+                                        <p><strong>Total:</strong> Rp ${payment.gross_amount.toLocaleString('id-ID')}</p>
+                                        <p><strong>Metode:</strong> Cash</p>
+                                    </div>
+                                </div>
+                                
+                                <hr>
+                                
+                                <h6>Detail Pesanan</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Item</th>
+                                                <th>Qty</th>
+                                                <th>Harga</th>
+                                                <th>Subtotal</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+            `;
+            
+            // Add car wash items
+            if (antrian && antrian.length > 0) {
+                antrian.forEach(item => {
+                    detailHTML += `
+                        <tr>
+                            <td>Cuci Kendaraan ${item.plat_nomor} (${item.merek_mobil})</td>
+                            <td>1</td>
+                            <td>Rp 30.000</td>
+                            <td>Rp 30.000</td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            // Add menu items
+            if (pesanan && pesanan.length > 0) {
+                pesanan.forEach(item => {
+                    const menu = item.menu;
+                    if (menu && menu.harga_menu) {
+                        const subtotal = parseInt(menu.harga_menu) * item.jumlah;
+                        detailHTML += `
+                            <tr>
+                                <td>${menu.nama_menu}</td>
+                                <td>${item.jumlah}</td>
+                                <td>Rp ${parseInt(menu.harga_menu).toLocaleString('id-ID')}</td>
+                                <td>Rp ${subtotal.toLocaleString('id-ID')}</td>
+                            </tr>
+                        `;
+                    }
+                });
+            }
+            
+            detailHTML += `
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                                <button type="button" class="btn btn-success" onclick="settlePayment(${payment.id_pembayaran}); $('#paymentDetailModal').modal('hide');">
+                                    <i class="fas fa-check me-2"></i>
+                                    Selesaikan Pembayaran
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Remove existing modal if any
+            const existingModal = document.getElementById('paymentDetailModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            // Add new modal to body
+            document.body.insertAdjacentHTML('beforeend', detailHTML);
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('paymentDetailModal'));
+            modal.show();
+        }
+
+        // Debug payments
+        async function debugPayments() {
+            try {
+                console.log('Debugging payments...');
+                
+                const response = await fetch('/api-kasir/debug-payments', {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Debug response error:', errorText);
+                    showAlert('Gagal mengambil data debug', 'danger');
+                    return;
+                }
+                
+                const data = await response.json();
+                console.log('Debug data:', data);
+                
+                // Show debug info in alert
+                let debugMessage = `Debug Info:\n\n`;
+                debugMessage += `Total Payments: ${data.all_payments_count}\n`;
+                debugMessage += `Pending Cash: ${data.pending_cash_count}\n\n`;
+                debugMessage += `Payment Counts:\n`;
+                
+                data.payment_counts.forEach(count => {
+                    debugMessage += `- ${count.transaction_status} (${count.metode_pembayaran}): ${count._count.id_pembayaran}\n`;
+                });
+                
+                if (data.pending_cash_payments.length > 0) {
+                    debugMessage += `\nPending Cash Payments:\n`;
+                    data.pending_cash_payments.forEach(payment => {
+                        debugMessage += `- ID: ${payment.id_pembayaran}, Amount: Rp ${payment.gross_amount.toLocaleString('id-ID')}, Time: ${new Date(payment.transaction_time).toLocaleString('id-ID')}\n`;
+                    });
+                }
+                
+                alert(debugMessage);
+                
+            } catch (error) {
+                console.error('Debug error:', error);
+                showAlert('Gagal melakukan debug', 'danger');
+            }
+        }
+
+        // Refresh payments
+        function refreshPayments() {
+            loadPendingPayments();
+            showAlert('Data pembayaran diperbarui', 'info');
+        }
+
+        // Go to transaksi page
+        function goToTransaksi() {
+            window.location.href = '/kasir/transaksi';
+        }
+
+        // Go to reset password page
+        function goToResetPassword() {
+            window.location.href = '/kasir/reset-password';
+        }
+
+        // Logout function
+        function logout() {
+            fetch('/api-kasir/logout', {
+                method: 'POST',
+                credentials: 'include'
+            }).then(() => {
+                window.location.href = '/kasir';
+            }).catch(error => {
+                console.error('Logout error:', error);
+                window.location.href = '/kasir';
+            });
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            const alertId = 'alert-' + Date.now();
+            
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" id="${alertId}" role="alert">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : type === 'danger' ? 'times-circle' : 'info-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Auto dismiss after 5 seconds
+            setTimeout(() => {
+                const alert = document.getElementById(alertId);
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html> 

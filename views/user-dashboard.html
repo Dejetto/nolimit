@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pengguna</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #e5e5e5;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .navbar {
+            background-color: #1a1a1a;
+            color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar img {
+            height: 40px;
+            margin-right: 15px;
+        }
+        .navbar h4 {
+            margin: 0;
+            font-size: 24px;
+            color: white;
+        }
+        .logo {
+            background-color: #e9ecef;
+            padding: 5px;
+            border-bottom-right-radius: 10px;
+        }
+
+        /* User Info Styling - Consistent with pesan.html */
+        .user-info {
+            padding: 20px;
+            background: #ffffff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            margin: 15px; /* Consistent margin */
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .profile-circle {
+            width: 40px;
+            height: 40px;
+            background-color: #1a1a1a;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 5px;
+        }
+        .info-item p {
+            margin: 0;
+            font-size: 16px; /* Consistent font size */
+            color: #555;
+        }
+        .email-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 250px; /* Adjust as needed */
+        }
+
+        /* ===== PERBAIKAN RESPONSIVE UNTUK TABLET DAN MOBILE ===== */
+        
+        /* Responsive untuk tablet (maksimal lebar 768px) */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 10px 15px;
+            }
+            .navbar h4 {
+                font-size: 20px;
+            }
+            .navbar img {
+                height: 35px;
+                margin-right: 10px;
+            }
+            .user-info {
+                margin: 10px;
+                padding: 15px;
+            }
+            .info-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .email-text {
+                max-width: 100%;
+                white-space: normal;
+            }
+            .dashboard-content {
+                padding: 0 10px;
+            }
+            .stats-card {
+                padding: 15px;
+            }
+            .stats-item {
+                font-size: 14px;
+                padding: 8px 0;
+            }
+            .button-group {
+                padding: 0 10px;
+            }
+            .btn-action {
+                padding: 10px 15px;
+                font-size: 16px;
+            }
+        }
+
+        /* Responsive untuk mobile (maksimal lebar 480px) */
+        @media (max-width: 480px) {
+            .navbar h4 {
+                font-size: 18px;
+            }
+            .navbar img {
+                height: 30px;
+            }
+            .user-info {
+                margin: 5px;
+                padding: 12px;
+            }
+            .profile-circle {
+                width: 35px;
+                height: 35px;
+                font-size: 14px;
+            }
+            .stats-item {
+                font-size: 13px;
+            }
+            .btn-action {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+        }
+
+        /* Dashboard Content Container */
+        .dashboard-content {
+            flex: 1; /* Allows it to take remaining height */
+            overflow-y: auto; /* Enables scrolling if content overflows */
+            padding: 0 15px; /* Consistent margin */
+            display: flex;
+            flex-direction: column;
+            gap: 15px; /* Space between cards */
+            padding-bottom: 20px; /* Add some bottom padding for scroll */
+        }
+
+        /* Stats Card Styling - Consistent with other cards */
+        .stats-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            border: 1px solid #e9ecef;
+        }
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 2px dashed #e9ecef;
+            font-size: 17px;
+            color: #495057;
+        }
+        .stats-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .stats-item span:first-child {
+            font-weight: 600;
+            color: #212529;
+        }
+        .stats-item span:last-child {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Button Group Styling */
+        .button-group {
+            padding: 0 15px; /* Consistent margin */
+            margin-bottom: 20px; /* Space below buttons */
+            display: flex;
+            flex-direction: column; /* Stack buttons vertically */
+            gap: 15px; /* Space between buttons */
+        }
+        .btn-action {
+            display: block; /* Make buttons take full width */
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 18px; /* Larger font size */
+            font-weight: bold;
+            border-radius: 12px; /* More rounded corners */
+            text-decoration: none; /* Remove underline for links */
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border: none;
+            text-align: center;
+        }
+        .btn-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+        
+        /* Cuci Kendaraan - Blue gradient */
+        .btn-cuci {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-cuci:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #6a4193 100%);
+        }
+        
+        /* Pesan Makanan - Orange/Red gradient */
+        .btn-pesan {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        .btn-pesan:hover {
+            background: linear-gradient(135deg, #e082ea 0%, #e4465b 100%);
+        }
+        
+        /* Riwayat - Green gradient */
+        .btn-riwayat {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        .btn-riwayat:hover {
+            background: linear-gradient(135deg, #0e8277 0%, #2dd36a 100%);
+        }
+        
+        /* Ubah Password - Teal gradient */
+        .btn-password {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        .btn-password:hover {
+            background: linear-gradient(135deg, #3d9ae5 0%, #00d9e5 100%);
+        }
+        
+        /* Logout - Dark gradient */
+        .btn-logout {
+            background: linear-gradient(135deg, #434343 0%, #000000 100%);
+            color: white;
+        }
+        .btn-logout:hover {
+            background: linear-gradient(135deg, #303030 0%, #000000 100%);
+        }
+
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <img class="logo" src="/assets/foto/logo-nolimit.jpg" alt="Logo">
+        <h4>Dashboard Pengguna</h4>
+    </nav>
+
+    <div class="user-info">
+        <div class="info-item">
+            <div class="profile-circle">
+                <span id="profile-initial"></span>
+            </div>
+            <div>
+                <p><span id="nama-pelanggan"></span></p>
+                <p><span id="email-pelanggan" class="email-text"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-content">
+        <div class="stats-card">
+            <div class="stats-item">
+                <span>🍽️ Pesanan Makanan</span>
+                <span id="total-pesanan">- kali</span>
+            </div>
+            <div class="stats-item">
+                <span>🏍️ Cuci Kendaraan</span>
+                <span id="total-cuci">- kali</span>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <a href="/cuci" class="btn btn-action btn-cuci">🏍️ Cuci Kendaraan</a>
+            <a href="/pesan-makanan" class="btn btn-action btn-pesan">🍽️ Pesan Makanan</a>
+            <a href="/riwayat-pesan" class="btn btn-action btn-riwayat">📋 Riwayat Pesanan</a>
+            <a href="/ubah-password" class="btn btn-action btn-password">🔐 Ubah Password</a>
+            <button class="btn btn-action btn-logout" id="logoutBtn">🚪 Logout</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            try {
+                const response = await fetch('/api/dashboard-info', {
+                    method: 'GET', // Changed to GET as it's retrieving information
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Gagal mengambil data dashboard. Status: " + response.status);
+                }
+
+                const data = await response.json();
+
+                // Update user info
+                document.getElementById("nama-pelanggan").textContent = data.nama;
+                document.getElementById("email-pelanggan").textContent = data.email;
+
+                // Set profile initials
+                const initials = getInitials(data.nama);
+                document.getElementById("profile-initial").textContent = initials;
+
+                // Update statistics
+                document.getElementById("total-pesanan").textContent = `${data.total_pesanan} kali`;
+                document.getElementById("total-cuci").textContent = `${data.total_cuci} kali`;
+
+            } catch (error) {
+                console.error("Error fetching dashboard info:", error);
+                // Fallback for UI if API fails
+                document.getElementById("nama-pelanggan").textContent = "Pengguna";
+                document.getElementById("email-pelanggan").textContent = "info@domain.com";
+                document.getElementById("profile-initial").textContent = "PU";
+                document.getElementById("total-pesanan").textContent = "0 kali";
+                document.getElementById("total-cuci").textContent = "0 kali";
+                alert("Gagal memuat data dashboard. Silakan coba lagi.");
+            }
+
+            // Helper function for initials
+            function getInitials(nama) {
+                if (!nama) return "??";
+                const parts = nama.trim().split(" ");
+                if (parts.length === 1) {
+                    return parts[0].substring(0, 2).toUpperCase();
+                }
+                return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+            }
+
+            // Logout button functionality (assuming /logout endpoint)
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                try {
+                    const logoutRes = await fetch('/api/logout', {
+                        method: 'POST', // Or GET, depending on your backend
+                        credentials: 'include'
+                    });
+
+                    if (logoutRes.ok) {
+                        localStorage.clear(); // Clear local storage on logout
+                        window.location.href = '/'; // Redirect to login page
+                    } else {
+                        alert('Gagal logout. Silakan coba lagi.');
+                    }
+                } catch (error) {
+                    console.error('Error during logout:', error);
+                    alert('Terjadi kesalahan saat logout.');
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>

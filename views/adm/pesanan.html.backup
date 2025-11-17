@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Nolimit MotoWash & Caffe | Dashboard Pesanan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../assets/plugins/fontawesome-free/css/all.min.css">
+  <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+  <link rel="stylesheet" href="../assets/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/2.0.1/css/dataTables.dataTables.css" />
+  <style>
+    body {
+      background-color: #e0e0e0;
+      color: #000;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #ccc;
+    }
+    .card-header {
+      background-color: #555 !important;
+      color: #fff;
+    }
+    .input-group-text {
+      background: #777;
+      color: #fff;
+    }
+    .btn {
+      background: #888;
+      color: #fff;
+    }
+    .btn:hover {
+      background: #666;
+    }
+    .main-footer {
+      background: #222;
+      color: #fff;
+    }
+    .status-selesai {
+      background-color: #28a745;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .status-proses {
+      background-color: #ffc107;
+      color: black;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .status-menunggu {
+      background-color: #dc3545;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- Sidebar -->
+  <aside class="main-sidebar sidebar-dark-primarys elevation-4">
+    <a href="/" class="brand-link d-flex align-items-center">
+      <img src="/assets/foto/logo-nolimit.jpg" alt="Logo" class="brand-image">
+      <span class="brand-text font-weight-light">MotoWash & Caffe</span>
+    </a>
+
+    <div class="sidebar">
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" role="menu" data-accordion="false">
+          <li class="nav-item">
+            <a href="/admin/dashboard" class="nav-link">
+              <i class="nav-icon fas fa-home"></i><p>Dashboard</p>
+            </a>
+          </li>
+          <li class="nav-item"><a href="/admin/manage-pesan" class="nav-link"><i class="nav-icon fas fa-tv"></i><p>Pesan Layar</p></a></li>
+          <li class="nav-item"><a href="/admin/antrian-cuci" class="nav-link"><i class="nav-icon fas fa-list"></i><p>Antrian Cuci</p></a></li>
+          <li class="nav-item"><a href="/admin/pesanan" class="nav-link active"><i class="nav-icon fas fa-coffee"></i><p>Pesanan Kafe</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-harga-cuci" class="nav-link"><i class="nav-icon fas fa-tag"></i><p>Harga Cuci</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-ketentuan-diskon" class="nav-link"><i class="nav-icon fas fa-percentage"></i><p>Manage Ketentuan Diskon</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-menu" class="nav-link"><i class="nav-icon fas fa-utensils"></i><p>Menu Kafe</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-pelanggan" class="nav-link"><i class="nav-icon fas fa-users"></i><p>Pelanggan</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-kasir" class="nav-link"><i class="nav-icon fas fa-user-tie"></i><p>Manage Kasir</p></a></li>
+          <li class="nav-item"><a href="/admin/ganti-password-admin" class="nav-link"><i class="nav-icon fas fa-lock"></i><p>Ganti Password</p></a></li>
+          <li class="nav-item"><a href="/admin/logout" class="nav-link"><i class="nav-icon fas fa-sign-out-alt"></i><p>Sign Out</p></a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <section class="content">
+      <div class="container-fluid">
+        <div class="card card-info">
+          <div class="card-header">
+            <h3 class="card-title">Data Pesanan Makanan</h3>
+          </div>
+          <div class="card-body">
+            <table id="tabel-pesanan" class="table table-bordered table-striped">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Pelanggan</th>
+                  <th>Email</th>
+                  <th>Menu</th>
+                  <th>Jumlah</th>
+                  <th>Harga Satuan</th>
+                  <th>Total Harga</th>
+                  <th>Status Pembayaran</th>
+                  <th>Tanggal</th>
+                </tr>
+              </thead>
+              <tbody>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="main-footer">
+    <strong>Copyright &copy; by Nolimit MotoWash & Caffe</strong>
+    All rights reserved.
+  </footer>
+</div>
+
+<script src="../assets/plugins/jquery/jquery.min.js"></script>
+<script src="../assets/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/dist/js/adminlte.js"></script>
+<script src="https://cdn.datatables.net/2.0.1/js/dataTables.js"></script>
+
+<script>
+let table;
+
+$(document).ready(function () {
+  // Initialize DataTable
+  table = $('#tabel-pesanan').DataTable({
+    ajax: {
+      url: '/api-adm/pesanan-kafe',
+      dataSrc: ''
+    },
+    columns: [
+      {
+        data: null,
+        render: function (data, type, row, meta) {
+          return meta.row + 1;
+        }
+      },
+      { data: 'nama_pelanggan' },
+      { data: 'email_pelanggan' },
+      { data: 'nama_menu' },
+      { data: 'jumlah' },
+      { 
+        data: 'harga_menu',
+        render: function(data) {
+          return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0
+          }).format(data);
+        }
+      },
+      { 
+        data: 'total_harga',
+        render: function(data) {
+          return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0
+          }).format(data);
+        }
+      },
+      { 
+        data: 'status_pembayaran',
+        render: function(data) {
+          let statusClass = '';
+          let statusText = data;
+          
+          switch(data.toLowerCase()) {
+            case 'settlement':
+              statusClass = 'status-selesai';
+              statusText = 'Selesai';
+              break;
+            case 'pending':
+              statusClass = 'status-proses';
+              statusText = 'Proses';
+              break;
+            case 'cancel':
+              statusClass = 'status-menunggu';
+              statusText = 'Dibatalkan';
+              break;
+            default:
+              statusClass = 'status-menunggu';
+              statusText = 'Menunggu';
+          }
+          
+          return `<span class="${statusClass}">${statusText}</span>`;
+        }
+      },
+      {
+        data: 'tanggal',
+        render: function(data) {
+          const d = new Date(data);
+          return d.toLocaleDateString('id-ID') + ' ' + d.toLocaleTimeString('id-ID', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+          });
+        }
+      }
+    ],
+    responsive: true,
+    autoWidth: false,
+    order: [[8, 'desc']], // Sort by date descending
+    pageLength: 25,
+    language: {
+      url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/id.json'
+    }
+  });
+});
+</script>
+
+</body>
+</html>

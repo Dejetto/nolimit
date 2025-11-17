@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Nolimit MotoWash & Caffe | Admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- Standardized CSS for Admin Pages -->
+  <link rel="stylesheet" href="/assets/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=swap">
+  
+  <style>
+    body {
+      background-color: #f4f6f9;
+      color: #333;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .small-box {
+      background: #17a2b8;
+      color: #fff;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .small-box h3 {
+      font-size: 2rem;
+      margin: 0 0 10px 0;
+    }
+
+    .small-box-footer {
+      color: #e3e3e3;
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .main-footer {
+      background-color: #222d32;
+      color: white;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .brand-link img {
+      max-height: 40px;
+      margin-left: 10px;
+      margin-right: 10px;
+    }
+
+    .sidebar-dark-primarys {
+      background-color: #343a40 !important;
+    }
+
+    /* ULTIMATE NUCLEAR OPTION - Remove ALL possible spacing */
+    .main-sidebar,
+    .main-sidebar *,
+    .main-sidebar .sidebar,
+    .main-sidebar .sidebar *,
+    .main-sidebar .sidebar .nav,
+    .main-sidebar .sidebar .nav-sidebar,
+    .main-sidebar .sidebar .nav-pills,
+    .main-sidebar .sidebar .nav-sidebar .nav-item,
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link,
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link * {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+      padding-bottom: 0 !important;
+      margin-bottom: 0 !important;
+    }
+
+    /* Override AdminLTE completely */
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link {
+      padding: 6px 15px !important;
+      margin: 0 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      line-height: 1.2 !important;
+      height: auto !important;
+      min-height: auto !important;
+      display: block !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Remove any AdminLTE default margins */
+    .main-sidebar .sidebar .nav-sidebar .nav-item {
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      list-style: none !important;
+    }
+
+    .main-sidebar .sidebar .nav-sidebar .nav-item + .nav-item {
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+      border-top: none !important;
+    }
+
+    /* Force no gaps between menu items */
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link:hover,
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link:focus,
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link:active {
+      margin: 0 !important;
+      padding: 6px 15px !important;
+    }
+
+    /* Ensure no gaps from flexbox */
+    .main-sidebar .sidebar .nav-sidebar.flex-column {
+      gap: 0 !important;
+    }
+
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link {
+      flex: none !important;
+      align-self: stretch !important;
+    }
+
+    /* Force brand to be compact */
+    .main-sidebar .brand-link {
+      padding: 5px 15px !important;
+      margin: 0 !important;
+      border-bottom: 1px solid #4b545c;
+      height: 45px !important;
+      min-height: 45px !important;
+      max-height: 45px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+    }
+
+    .main-sidebar .brand-link img {
+      max-height: 25px !important;
+      margin: 0 10px 0 0 !important;
+      padding: 0 !important;
+    }
+
+    .main-sidebar .brand-text {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-size: 14px !important;
+    }
+
+    /* Force nav links to be compact */
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link {
+      color: #f8f9fa !important;
+    }
+
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link.active {
+      background-color: #17a2b8 !important;
+      color: white !important;
+    }
+
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link:hover {
+      background-color: #495057 !important;
+      color: white !important;
+    }
+
+    /* ULTIMATE SIDEBAR FIX - NO GAPS AT ALL */
+    .main-sidebar .sidebar {
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+    }
+
+    /* Force compact menu layout */
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link p {
+      margin: 0 !important;
+      padding: 0 !important;
+      line-height: 1.2 !important;
+    }
+
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link i {
+      margin-right: 8px !important;
+      width: 16px !important;
+      text-align: center !important;
+    }
+
+    /* Override any remaining AdminLTE styles */
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link:hover,
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link:focus,
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link:active {
+      margin: 0 !important;
+      padding: 6px 15px !important;
+    }
+
+    /* FINAL NUCLEAR OPTION - Remove ALL possible gaps */
+    .main-sidebar .sidebar .nav-sidebar .nav-item:first-child {
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+    }
+
+    .main-sidebar .sidebar .nav-sidebar .nav-item:last-child {
+      margin-bottom: 0 !important;
+      padding-bottom: 0 !important;
+    }
+
+    /* Force AdminLTE to respect our spacing */
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link {
+      display: block !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Remove any AdminLTE default list styling */
+    .main-sidebar .sidebar .nav-sidebar {
+      list-style: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .main-sidebar .sidebar .nav-sidebar .nav-item {
+      list-style: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    /* FINAL CLEAN CSS - NO GAPS AT ALL */
+    .main-sidebar .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .main-sidebar .sidebar::-webkit-scrollbar-track {
+      background: #343a40;
+    }
+
+    .main-sidebar .sidebar::-webkit-scrollbar-thumb {
+      background: #6c757d;
+      border-radius: 3px;
+    }
+
+    .main-sidebar .sidebar::-webkit-scrollbar-thumb:hover {
+      background: #495057;
+    }
+
+    /* Ensure no unwanted margins */
+    .main-sidebar * {
+      box-sizing: border-box;
+    }
+
+    /* FINAL NUCLEAR OPTION - Remove ALL possible gaps */
+    .main-sidebar .sidebar .nav-sidebar .nav-item:first-child {
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+    }
+
+    .main-sidebar .sidebar .nav-sidebar .nav-item:last-child {
+      margin-bottom: 0 !important;
+      padding-bottom: 0 !important;
+    }
+
+    /* Force AdminLTE to respect our spacing */
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link {
+      display: block !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Remove any AdminLTE default list styling */
+    .main-sidebar .sidebar .nav-sidebar {
+      list-style: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .main-sidebar .sidebar .nav-sidebar .nav-item {
+      list-style: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    /* Ensure no gaps from flexbox */
+    .main-sidebar .sidebar .nav-sidebar.flex-column {
+      gap: 0 !important;
+    }
+
+    .main-sidebar .sidebar .nav-sidebar .nav-item .nav-link {
+      flex: none !important;
+      align-self: stretch !important;
+    }
+    .main-sidebar .sidebar .nav-sidebar .nav-item + .nav-item {
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+      border-top: none !important;
+    }
+
+    .small-box.bg-info {
+      background-color: #17a2b8 !important;
+    }
+
+    .small-box.bg-success {
+      background-color: #28a745 !important;
+    }
+
+    .small-box.bg-warning {
+      background-color: #ffc107 !important;
+    }
+
+    .small-box.bg-danger {
+      background-color: #dc3545 !important;
+    }
+
+    .small-box.bg-primary {
+      background-color: #007bff !important;
+    }
+
+    .small-box.bg-secondary {
+      background-color: #6c757d !important;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 0.375rem;
+      box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+
+    .card-header {
+      background-color: #6c757d !important;
+      color: #fff !important;
+      border-bottom: 1px solid #dee2e6;
+    }
+
+    .btn {
+      border-radius: 0.375rem;
+      font-weight: 500;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+    }
+
+    .table {
+      border-radius: 0.375rem;
+      overflow: hidden;
+    }
+
+    .table thead th {
+      background-color: #f8f9fa;
+      border-bottom: 2px solid #dee2e6;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">

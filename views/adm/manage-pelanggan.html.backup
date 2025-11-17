@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Nolimit MotoWash & Caffe | Manage Pelanggan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../assets/plugins/fontawesome-free/css/all.min.css">
+  <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+  <link rel="stylesheet" href="../assets/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/2.0.1/css/dataTables.dataTables.css" />
+  <style>
+    body {
+      background-color: #e0e0e0;
+      color: #000;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #ccc;
+    }
+    .card-header {
+      background-color: #555 !important;
+      color: #fff;
+    }
+    .input-group-text {
+      background: #777;
+      color: #fff;
+    }
+    .btn {
+      background: #888;
+      color: #fff;
+    }
+    .btn:hover {
+      background: #666;
+    }
+    .main-footer {
+      background: #222;
+      color: #fff;
+    }
+    .btn-voucher {
+      background-color: #28a745;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+    }
+    .btn-tambah {
+      background-color: #007bff;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
+    .voucher-active {
+      background-color: #28a745;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .voucher-inactive {
+      background-color: #6c757d;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- Sidebar -->
+  <aside class="main-sidebar sidebar-dark-primarys elevation-4">
+    <a href="/" class="brand-link d-flex align-items-center">
+      <img src="/assets/foto/logo-nolimit.jpg" alt="Logo" class="brand-image">
+      <span class="brand-text font-weight-light">MotoWash & Caffe</span>
+    </a>
+
+    <div class="sidebar">
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" role="menu" data-accordion="false">
+          <li class="nav-item">
+            <a href="/admin/dashboard" class="nav-link">
+              <i class="nav-icon fas fa-home"></i><p>Dashboard</p>
+            </a>
+          </li>
+          <li class="nav-item"><a href="/admin/manage-pesan" class="nav-link"><i class="nav-icon fas fa-tv"></i><p>Pesan Layar</p></a></li>
+          <li class="nav-item"><a href="/admin/antrian-cuci" class="nav-link"><i class="nav-icon fas fa-list"></i><p>Antrian Cuci</p></a></li>
+          <li class="nav-item"><a href="/admin/pesanan" class="nav-link"><i class="nav-icon fas fa-coffee"></i><p>Pesanan Kafe</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-harga-cuci" class="nav-link"><i class="nav-icon fas fa-tag"></i><p>Harga Cuci</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-ketentuan-diskon" class="nav-link"><i class="nav-icon fas fa-percentage"></i><p>Manage Ketentuan Diskon</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-menu" class="nav-link"><i class="nav-icon fas fa-utensils"></i><p>Menu Kafe</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-pelanggan" class="nav-link active"><i class="nav-icon fas fa-users"></i><p>Pelanggan</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-kasir" class="nav-link"><i class="nav-icon fas fa-user-tie"></i><p>Manage Kasir</p></a></li>
+          <li class="nav-item"><a href="/admin/ganti-password-admin" class="nav-link"><i class="nav-icon fas fa-lock"></i><p>Ganti Password</p></a></li>
+          <li class="nav-item"><a href="/admin/logout" class="nav-link"><i class="nav-icon fas fa-sign-out-alt"></i><p>Sign Out</p></a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <section class="content">
+      <div class="container-fluid">
+        <div class="card card-info">
+          <div class="card-header">
+            <h3 class="card-title">Data Pelanggan</h3>
+          </div>
+          <div class="card-body">
+            <table id="tabel-pelanggan" class="table table-bordered table-striped">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama</th>
+                  <th>Email</th>
+                  <th>No. Telepon</th>
+                  <th>Total Pesanan Makanan</th>
+                  <th>Total Cuci Mobil</th>
+                  <th>Voucher Diskon Saat ini (%)</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Beri Voucher -->
+  <div class="modal fade" id="modalVoucher" tabindex="-1" role="dialog" aria-labelledby="modalVoucherLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalVoucherLabel">Beri Voucher Diskon</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form id="formVoucher">
+          <div class="modal-body">
+            <input type="hidden" id="pelangganId" name="id_pelanggan">
+            <div class="form-group">
+              <label for="namaPelanggan">Nama Pelanggan</label>
+              <input type="text" class="form-control" id="namaPelanggan" readonly>
+            </div>
+            <div class="form-group">
+              <label for="persentaseDiskon">Persentase Diskon (%)</label>
+              <input type="number" class="form-control" id="persentaseDiskon" name="persentase_diskon" min="1" max="100" required>
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary">Beri Voucher</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="main-footer">
+    <strong>Copyright &copy; by Nolimit MotoWash & Caffe</strong>
+    All rights reserved.
+  </footer>
+</div>
+
+<script src="../assets/plugins/jquery/jquery.min.js"></script>
+<script src="../assets/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/dist/js/adminlte.js"></script>
+<script src="https://cdn.datatables.net/2.0.1/js/dataTables.js"></script>
+
+<script>
+let table;
+
+$(document).ready(function () {
+  // Initialize DataTable
+  table = $('#tabel-pelanggan').DataTable({
+    ajax: {
+      url: '/api-adm/pelanggan-stats',
+      dataSrc: ''
+    },
+    columns: [
+      {
+        data: null,
+        render: function (data, type, row, meta) {
+          return meta.row + 1;
+        }
+      },
+      { data: 'nama_pelanggan' },
+      { data: 'email_pelanggan' },
+      { data: 'no_telepon' },
+      { data: 'total_pesanan_makanan' },
+      { data: 'total_cuci_mobil' },
+      { 
+        data: 'voucher_diskon',
+        render: function(data) {
+          if (data && data.persen) {
+            return `<span class="voucher-active">${data.persen}%</span>`;
+          } else {
+            return `<span class="voucher-inactive">Tidak Ada</span>`;
+          }
+        }
+      },
+      {
+        data: null,
+        render: function (data, type, row) {
+          return `
+            <button class="btn-voucher" onclick="beriVoucher(${row.id_pelanggan}, '${row.nama_pelanggan}')">
+              <i class="fas fa-gift"></i> Beri Voucher
+            </button>
+          `;
+        }
+      }
+    ],
+    responsive: true,
+    autoWidth: false,
+    language: {
+      url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/id.json'
+    }
+  });
+
+  // Handle form submission for voucher
+  $('#formVoucher').on('submit', function(e) {
+    e.preventDefault();
+    kirimVoucher();
+  });
+
+
+});
+
+// Function to give voucher
+function beriVoucher(idPelanggan, namaPelanggan) {
+  $('#pelangganId').val(idPelanggan);
+  $('#namaPelanggan').val(namaPelanggan);
+  $('#modalVoucher').modal('show');
+}
+
+// Function to send voucher
+function kirimVoucher() {
+  const idPelanggan = $('#pelangganId').val();
+  const persentaseDiskon = $('#persentaseDiskon').val();
+
+  if (!persentaseDiskon) {
+    alert('Persentase diskon harus diisi!');
+    return;
+  }
+
+  if (persentaseDiskon < 1 || persentaseDiskon > 100) {
+    alert('Persentase diskon harus antara 1-100%!');
+    return;
+  }
+
+  fetch('/api-adm/beri-voucher', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      id_pelanggan: parseInt(idPelanggan),
+      persen: parseInt(persentaseDiskon)
+    })
+  })
+  .then(response => response.json())
+  .then(result => {
+    if (result.error) {
+      alert('Error: ' + result.error);
+    } else {
+      alert('Voucher berhasil diberikan!');
+      $('#modalVoucher').modal('hide');
+      $('#formVoucher')[0].reset();
+      table.ajax.reload();
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('Terjadi kesalahan saat memberikan voucher');
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Nolimit MotoWash & Caffe | Manage Pesan Layar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../assets/plugins/fontawesome-free/css/all.min.css">
+  <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+  <link rel="stylesheet" href="../assets/plugins/tempusdominus-bootstrap-4/css/tempusdominus-bootstrap-4.min.css">
+  <link rel="stylesheet" href="../assets/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/plugins/jqvmap/jqvmap.min.css">
+  <link rel="stylesheet" href="../assets/dist/css/adminlte.min.css">
+  <link rel="stylesheet" href="../assets/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+  <link rel="stylesheet" href="../assets/plugins/daterangepicker/daterangepicker.css">
+  <link rel="stylesheet" href="../assets/plugins/summernote/summernote-bs4.css">
+  <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+  <style>
+    body {
+      background-color: #e0e0e0;
+      color: #000;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #ccc;
+    }
+    .card-header {
+      background-color: #555 !important;
+      color: #fff;
+    }
+    .input-group-text {
+      background: #777;
+      color: #fff;
+    }
+    .btn {
+      background: #888;
+      color: #fff;
+    }
+    .btn:hover {
+      background: #666;
+    }
+    .main-footer {
+      background: #222;
+      color: #fff;
+    }
+    .alert {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+  <!-- Sidebar -->
+  <aside class="main-sidebar sidebar-dark-primarys elevation-4">
+    <a href="/" class="brand-link d-flex align-items-center">
+      <img src="/assets/foto/logo-nolimit.jpg" alt="Logo" class="brand-image">
+      <span class="brand-text font-weight-light">MotoWash & Caffe</span>
+    </a>
+
+    <div class="sidebar">
+      <nav class="mt-2">
+        <ul class="nav nav-pills nav-sidebar flex-column" role="menu" data-accordion="false">
+          <li class="nav-item">
+            <a href="/admin/dashboard" class="nav-link">
+              <i class="nav-icon fas fa-home"></i><p>Dashboard</p>
+            </a>
+          </li>
+          <li class="nav-item"><a href="/admin/manage-pesan" class="nav-link active"><i class="nav-icon fas fa-tv"></i><p>Pesan Layar</p></a></li>
+          <li class="nav-item"><a href="/admin/antrian-cuci" class="nav-link"><i class="nav-icon fas fa-list"></i><p>Antrian Cuci</p></a></li>
+          <li class="nav-item"><a href="/admin/pesanan" class="nav-link"><i class="nav-icon fas fa-coffee"></i><p>Pesanan Kafe</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-harga-cuci" class="nav-link"><i class="nav-icon fas fa-tag"></i><p>Harga Cuci</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-ketentuan-diskon" class="nav-link"><i class="nav-icon fas fa-percentage"></i><p>Manage Ketentuan Diskon</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-menu" class="nav-link"><i class="nav-icon fas fa-utensils"></i><p>Menu Kafe</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-pelanggan" class="nav-link"><i class="nav-icon fas fa-users"></i><p>Pelanggan</p></a></li>
+          <li class="nav-item"><a href="/admin/manage-kasir" class="nav-link"><i class="nav-icon fas fa-user-tie"></i><p>Manage Kasir</p></a></li>
+          <li class="nav-item"><a href="/admin/ganti-password-admin" class="nav-link"><i class="nav-icon fas fa-lock"></i><p>Ganti Password</p></a></li>
+          <li class="nav-item"><a href="/admin/logout" class="nav-link"><i class="nav-icon fas fa-sign-out-alt"></i><p>Sign Out</p></a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content-wrapper">
+    <section class="content">
+      <div class="container-fluid">
+        <div class="card card-info">
+          <div class="card-header">
+            <h3 class="card-title">Manage Pesan Layar</h3>
+          </div>
+          <div class="card-body">
+            <form id="formPesanLayar">
+              <label>Ubah Isi Pesan</label>
+              <div class="input-group mb-3">
+                <div class="input-group-prepend">
+                  <span class="input-group-text"><i class="nav-icon fas fa-message"></i></span>
+                </div>
+                <textarea name="pesan" id="pesanLayar" class="form-control" placeholder="Masukan Pesan" rows="5" required></textarea>
+              </div>
+              <hr>
+              <div class="input-group mb-3">
+                <button type="submit" class="form-control btn btn-success">
+                  <i class="fas fa-save"></i> Simpan Pesan
+                </button>
+              </div>
+            </form>
+            
+            <div id="alertContainer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="main-footer">
+    <strong>Copyright &copy; by Nolimit MotoWash & Caffe</strong>
+    All rights reserved.
+  </footer>
+</div>
+
+<script src="../assets/plugins/jquery/jquery.min.js"></script>
+<script src="../assets/plugins/jquery-ui/jquery-ui.min.js"></script>
+<script>
+  $.widget.bridge('uibutton', $.ui.button)
+</script>
+<script src="../assets/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/plugins/chart.js/Chart.min.js"></script>
+<script src="../assets/plugins/sparklines/sparkline.js"></script>
+<script src="../assets/plugins/jqvmap/jquery.vmap.min.js"></script>
+<script src="../assets/plugins/jqvmap/maps/jquery.vmap.usa.js"></script>
+<script src="../assets/plugins/jquery-knob/jquery.knob.min.js"></script>
+<script src="../assets/plugins/moment/moment.min.js"></script>
+<script src="../assets/plugins/daterangepicker/daterangepicker.js"></script>
+<script src="../assets/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
+<script src="../assets/plugins/summernote/summernote-bs4.min.js"></script>
+<script src="../assets/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
+<script src="../assets/dist/js/adminlte.js"></script>
+<script src="../assets/dist/js/pages/dashboard.js"></script>
+<script src="../assets/dist/js/demo.js"></script>
+
+<script>
+// Load current message when page loads
+document.addEventListener('DOMContentLoaded', function() {
+  loadCurrentMessage();
+});
+
+// Load current message from API
+function loadCurrentMessage() {
+  fetch('/api-adm/pesan-layar')
+    .then(response => response.json())
+    .then(data => {
+      document.getElementById('pesanLayar').value = data.pesan || 'Selamat Datang Di Nolimit MotoWash & Caffe';
+    })
+    .catch(error => {
+      console.error('Error loading message:', error);
+      document.getElementById('pesanLayar').value = 'Selamat Datang Di Nolimit MotoWash & Caffe';
+    });
+}
+
+// Handle form submission
+document.getElementById('formPesanLayar').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  const pesan = document.getElementById('pesanLayar').value;
+  
+  if (!pesan.trim()) {
+    showAlert('Pesan tidak boleh kosong!', 'danger');
+    return;
+  }
+  
+  updatePesanLayar(pesan);
+});
+
+// Update pesan layar
+function updatePesanLayar(pesan) {
+  fetch('/api-adm/pesan-layar', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ pesan })
+  })
+  .then(response => response.json())
+  .then(result => {
+    if (result.error) {
+      showAlert('Error: ' + result.error, 'danger');
+    } else {
+      showAlert('Pesan layar berhasil diupdate!', 'success');
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    showAlert('Terjadi kesalahan saat update pesan layar', 'danger');
+  });
+}
+
+// Show alert message
+function showAlert(message, type) {
+  const alertContainer = document.getElementById('alertContainer');
+  const alertDiv = document.createElement('div');
+  alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+  alertDiv.innerHTML = `
+    ${message}
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  `;
+  
+  alertContainer.innerHTML = '';
+  alertContainer.appendChild(alertDiv);
+  
+  // Auto hide after 5 seconds
+  setTimeout(() => {
+    if (alertDiv.parentNode) {
+      alertDiv.remove();
+    }
+  }, 5000);
+}
+</script>
+
+</body>
+</html>
